@@ -10,8 +10,8 @@
   const envs = [
     { id: id('pea'), type: 'pea', name: 'PEA', bank: 'BoursoBank', tax: 18.6, fee: 0, lines: [
       { m: 1, sym: 'CW8.PA', name: 'Amundi MSCI World UCITS ETF', kind: 'ETF', isin: 'LU1681043599', qty: 12, cost: 420, fee: 0.38, divs: [] },
-      { m: 1, sym: 'AI.PA', name: 'Air Liquide', kind: 'Action', isin: 'FR0000120073', qty: 15, cost: 150, divs: [{ d: `${Y - 1}-05-20`, a: 48 }] },
-      { m: 1, sym: 'MC.PA', name: 'LVMH', kind: 'Action', isin: 'FR0000121014', qty: 3, cost: 690, divs: [{ d: `${Y - 1}-04-25`, a: 39 }] } ] },
+      { m: 1, sym: 'AI.PA', name: 'Air Liquide', kind: 'Action', isin: 'FR0000120073', qty: 15, cost: 150, divs: [{ d: `${Y - 1}-05-20`, amt: 48 }] },
+      { m: 1, sym: 'MC.PA', name: 'LVMH', kind: 'Action', isin: 'FR0000121014', qty: 3, cost: 690, divs: [{ d: `${Y - 1}-04-25`, amt: 39 }] } ] },
     { id: id('cto'), type: 'cto', name: 'Compte-titres', bank: 'Trade Republic', tax: 31.4, fee: 0, lines: [
       { m: 1, sym: 'AAPL', name: 'Apple', kind: 'Action', qty: 10, cost: 150, divs: [] },
       { m: 1, sym: 'SAF.PA', name: 'Safran', kind: 'Action', qty: 6, cost: 160, divs: [] } ] },

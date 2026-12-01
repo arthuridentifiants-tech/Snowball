@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Version 68 — défauts corrigés
+- **Plus d'ancien tableau de bord** : un lien vers un élément qui n'existe plus (compte supprimé, adresse inconnue) ramène à l'Accueil, au lieu d'afficher l'écran de la v17.
+- **Identifiants ajoutés au démarrage** aux comptes et lignes qui n'en ont pas (anciennes sauvegardes, fichiers importés) : la page d'un titre s'ouvre toujours.
+- **Page d'un projet** : la maison qui se remplit est retirée (décision v23) ; la barre de progression du haut suffit.
+- **Calendrier des dividendes** : une phrase claire quand rien n'est reçu ni attendu cette année, au lieu d'un graphique vide.
+- **Ce qui fait fondre votre snowball** : montants complets (plus de « k€ »).
+- Données de démonstration corrigées (montants des dividendes).
+- Tests : parcours-accueil 171/171 · snowball 103/103.
+
 ## Version 67 — nouveau logo
 - **Nouveau logo « Chaîne · relief »** : trois boules de neige posées côte à côte, de plus en plus grosses (tailles dans le nombre d'or), sur le bleu snowball. Léger dégradé de neige vers le bas à droite, ombre douce et liseré de lumière pour le volume.
 - Installé partout : icône de l'écran d'accueil, petit logo de la barre du haut, écran de lancement, écran du code, page « Confidentialité et à propos ».

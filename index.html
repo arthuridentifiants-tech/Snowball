@@ -1915,6 +1915,8 @@ if (!S || typeof S !== 'object') {
   S = { envs: [], done: false, step: null, url: ls.get('pf0.url', '') };
 }
 if (!Array.isArray(S.envs)) S.envs = [];
+// v68 : chaque compte et chaque ligne a un identifiant (anciennes sauvegardes ou fichiers importés)
+S.envs.forEach(e => { if (!e.id) e.id = Math.random().toString(36).slice(2, 9); if (!Array.isArray(e.lines)) e.lines = []; e.lines.forEach(l => { if (!l.id) l.id = Math.random().toString(36).slice(2, 9); }); });
 if (S.infl && (typeof S.infl.rate !== 'number' || !isFinite(S.infl.rate))) delete S.infl;
 // Mode du relais : 'default' (fourni), 'custom' (adresse personnelle), 'off' (désactivé volontairement).
 // Les anciennes données qui ont déjà une adresse sont considérées comme personnalisées.
@@ -3124,6 +3126,9 @@ function divCalCard() {
   const bars = mo.map((o, i) => { const bh = o.v / mx * H; return `<rect x="${(i * bw + 3).toFixed(1)}" y="${(H - bh).toFixed(1)}" width="${(bw - 6).toFixed(1)}" height="${Math.max(bh, o.v > 0 ? 2 : 0).toFixed(1)}" rx="3" style="fill:${o.v > 0 ? 'var(--up)' : 'var(--surface-alt)'}" fill-opacity="${o.est && o.v > 0 ? 0.4 : 1}"/><text x="${(i * bw + bw / 2).toFixed(1)}" y="${H + 13}" text-anchor="middle" font-size="9.5" font-weight="600" style="fill:var(--muted)">${MONTH_NAMES[i][0]}</text>`; }).join('');
   const g = h('div'); g.innerHTML = `<svg viewBox="0 0 ${W} ${H + 18}" width="100%" style="display:block;" role="img" aria-label="Dividendes par mois, de janvier à décembre">${bars}</svg>`;
   const lim = now.getTime() + 365 * 864e5;
+  if (!mo.some(o => o.v > 0) && !items.some(x => { const d2 = new Date(x.d.getFullYear() + 1, x.d.getMonth(), x.d.getDate()); return d2 > now && d2.getTime() <= lim; }))
+    return h('div', null, h('div', { class: 'section-head' }, h('div', { class: 'section-title' }, getIcon('calendar', 15), 'Calendrier des dividendes')),
+      h('div', { class: 'card', style: 'padding: 14px 16px; font-size: 13.5px; color: var(--muted);' }, `Aucun dividende reçu ni attendu en ${yr} pour l’instant. Ajoutez-les sur la page de chaque action quand ils sont versés.`));
   const next = items.map(x => ({ ...x, d2: new Date(x.d.getFullYear() + 1, x.d.getMonth(), x.d.getDate()) })).filter(x => x.d2 > now && x.d2.getTime() <= lim).sort((p, q) => p.d2 - q.d2).slice(0, 5);
   return h('div', null,
     h('div', { class: 'section-head' }, h('div', { class: 'section-title' }, getIcon('calendar', 15), 'Calendrier des dividendes')),
@@ -3419,9 +3424,12 @@ function vHome() {
   return container;
 }
 
+// Élément introuvable (compte supprimé, lien ancien) : retour à l'Accueil (v68)
+function notFound() { try { history.replaceState(null, '', '#/'); } catch (e) {} return vToday(); }
+
 function vClass(idx) {
   const c = CLASSES[idx];
-  if (!c) return vHome();
+  if (!c) return notFound();
   const es = classEnvs(c), a = agg(es.flatMap(e => e.lines));
   const tot = agg(allLines()).v;
   
@@ -3466,7 +3474,7 @@ function vClass(idx) {
 
 function vEnv(id) {
   const e = S.envs.find(x => x.id === id);
-  if (!e) return vHome();
+  if (!e) return notFound();
   const t = TYPES[e.type], a = agg(e.lines), pv = a.v - a.c;
   const envFees = fees(e);
   const latentTax = taxe(e);
@@ -4172,7 +4180,7 @@ function rentOut(P) {
 function vLine(eid, lid) {
   const e = S.envs.find(x => x.id === eid);
   const l = e && e.lines.find(x => x.id === lid);
-  if (!l) return vHome();
+  if (!l) return notFound();
   
   const x = val(l) || { v: 0, c: 0, d: 0 };
   const dv = divs(l);
@@ -5120,9 +5128,6 @@ function vGoal(id) {
     )
   );
 
-  const gh = h('div', { class: 'card', style: 'padding: 14px; margin-top: 14px;' });
-  gh.innerHTML = loanHouse({ pct: pct / 100 }, done ? 'objectif atteint' : 'de l’objectif financé');
-  container.append(gh);
 
   // Carte de synthèse de l'effort d'épargne
   if (!done) {
@@ -10143,7 +10148,7 @@ function vCosts() {
   else box.append(nTight(nRow({ t: 'Renseignez votre budget', s: 'Revenus et dépenses du mois, en 2 minutes.', onclick: () => go('#/u'), vs: h('span', { class: 'n-pill' }, 'Commencer') })));
   if (L.items.length) {
     box.append(nWh(sbT('Ce qui fait fondre votre snowball'), 'var(--down)', 'Sur 20 ans'));
-    box.append(nTight(...L.items.map(x => nRow({ lead: h('span', { class: 'n-d' }, getIcon({ '%': 'percent', '€': 'wallet', '↗': 'trending-up', '⌂': 'home', '§': 'briefcase' }[x.ico] || 'info', 15)), t: x.t, s: x.s, tip: x.tip, v: '− ' + kE(x.v), vc: 'var(--down)' }))));
+    box.append(nTight(...L.items.map(x => nRow({ lead: h('span', { class: 'n-d' }, getIcon({ '%': 'percent', '€': 'wallet', '↗': 'trending-up', '⌂': 'home', '§': 'briefcase' }[x.ico] || 'info', 15)), t: x.t, s: x.s, tip: x.tip, v: '− ' + nE(x.v), vc: 'var(--down)' }))));
     box.append(nMore(sheetLeaks));
   }
   box.append(nWh('Tout le détail'),
@@ -10391,7 +10396,7 @@ function render() {
   };
 
   try { if (S.envs.length) recordHist(netWorthNow()); } catch (e) {}
-  const currentView = views[k] || vHome;
+  const currentView = views[k] || notFound;
   try {
     $('#app').replaceChildren(currentView());
     addHints($('#app'));
@@ -10448,7 +10453,7 @@ window.addEventListener('hashchange', () => {
 });
 
 /* ==================== CONFIANCE ET CONFORT (v63) ==================== */
-const APP_VERSION = 67;
+const APP_VERSION = 68;
 
 // --- Mode discret : masque tous les montants en euros affichés (l'appli et ses fenêtres), sans toucher aux données
 const MASK_RE = /(?:[−+–-]\s?)?\d[\d   .,]*\s?(?:k€|€)/g;
