@@ -953,6 +953,7 @@ body { background-color: var(--bg-app); letter-spacing: -0.005em; font-variant-n
 .n-todo-lg .lg { border-radius: 10px; }
 .n-todo-lg > i { position: absolute; right: -4px; bottom: -4px; width: 16px; height: 16px; border-radius: 50%; background: var(--up); color: #fff; display: grid; place-items: center; border: 2px solid var(--surface); }
 .n-todo.done .n-todo-lg .lg { opacity: .55; }
+.n-side { display: grid; place-items: center; border-radius: 10px; background: var(--ch4-l); color: var(--ch4); }
 .n-unfold { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .n-unfold::after { display: none; }
 .n-unfold svg { transform: rotate(90deg); transition: transform .2s; }
@@ -9356,14 +9357,14 @@ function vPlan() {
   const box = h('div', { class: 'n-view', style: '--cc: var(--ch4); --cl: var(--ch4-l);' }, nHead('Comment j’y arrive ?', 'Mon plan'));
   // Vos versements programmés : achats réguliers et mises de côté
   const grp = {};
-  T.b.forEach(b => { const k = b.name + '|' + b.env; (grp[k] = grp[k] || { name: b.name, env: b.env, n: 0, amt: 0, kind: b.kind }).n++; grp[k].amt = Math.max(grp[k].amt, b.amt); });
+  T.b.forEach(b => { const k = b.name + '|' + b.env; (grp[k] = grp[k] || { name: b.name, env: b.env, sym: b.sym, isin: b.isin, n: 0, amt: 0, kind: b.kind }).n++; grp[k].amt = Math.max(grp[k].amt, b.amt); });
   const progs = Object.values(grp).sort((a, b) => b.amt * b.n - a.amt * a.n);
   if (progs.length || T.p.length) {
     const envN = id => { const e = S.envs.find(x => x.id === id); return e ? e.name : ''; };
     box.append(nWh('Vos achats récurrents', 'var(--ch4)', `${Y}`));
     box.append(nTight(
-      ...progs.map(g => nRow({ lead: h('span', { class: 'n-tag' }, g.kind === 'ETF' ? 'ETF' : g.kind === 'Crypto' ? 'CRY' : 'ACT'), t: g.name, s: `${envN(g.env)} · ${g.n === 12 ? 'chaque mois' : g.n + ' mois sur 12'}`, v: nE(g.amt) + ' / mois' })),
-      ...T.p.map(pp => nRow({ lead: h('span', { class: 'n-tag', style: '--cc: var(--ch2); --cl: var(--ch2-l);' }, 'CÔTÉ'), t: `Mise de côté · ${pp.name}`, s: `vers ${envN(pp.env)}`, v: nE(pp.amt) + ' / mois' })),
+      ...progs.map(g => nRow({ lead: h('span', { class: 'n-todo-lg' }, lineLogo({ m: 1, sym: g.sym, name: g.name, kind: g.kind, isin: g.isin || ((S.envs.find(e => e.id === g.env) || { lines: [] }).lines.find(l => l.m && l.sym === g.sym) || {}).isin }, 36)), t: g.name, s: `${envN(g.env)} · ${g.n === 12 ? 'chaque mois' : g.n + ' mois sur 12'}`, v: nE(g.amt) + ' / mois' })),
+      ...T.p.map(pp => nRow({ lead: h('span', { class: 'n-todo-lg n-side' }, getIcon('wallet', 18)), t: `Mise de côté · ${pp.name}`, s: `vers ${envN(pp.env)}`, v: nE(pp.amt) + ' / mois' })),
       h('div', { class: 'n-actions' },
         h('button', { class: 'n-pill', style: '--cc: var(--ch4); --cl: var(--ch4-l);', onclick: () => openAddBuyModal(Y) }, '+ Planifier un achat'),
         h('button', { class: 'n-pill', onclick: () => openAddProvModal(Y) }, '+ Mise de côté'),
@@ -9578,7 +9579,7 @@ window.addEventListener('hashchange', () => {
 });
 
 /* ==================== CONFIANCE ET CONFORT (v63) ==================== */
-const APP_VERSION = 74;
+const APP_VERSION = 75;
 
 // --- Mode discret : masque tous les montants en euros affichés (l'appli et ses fenêtres), sans toucher aux données
 const MASK_RE = /(?:[−+–-]\s?)?\d[\d   .,]*\s?(?:k€|€)/g;

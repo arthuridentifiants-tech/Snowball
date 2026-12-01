@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## Version 75
+- **Mon plan · Vos achats récurrents** : le logo de chaque action ou ETF (avec le badge « ETF ») remplace les pastilles « ACT » / « ETF » ; les mises de côté ont une icône de portefeuille au lieu de « CÔTÉ ».
+- Tests : parcours-accueil 171/171 · snowball 135/135.
+
 ## Version 74
 - **Badge « ETF » écrit en entier** sur le logo des achats dans « Ce mois-ci », comme partout ailleurs (avant : un petit rond vert « E »). Le style de la coche « fait » ne s'applique plus au badge.
 - Polices : on garde les polices actuelles pour le moment (proposition Inter mise de côté).
