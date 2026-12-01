@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Version 73 — « Ce mois-ci » : une chose à la fois
+- **Une seule ligne à la fois** dans « Ce mois-ci » (Accueil) : la plus ancienne à faire. Une fois validée, la suivante apparaît. Le nombre de choses à faire est indiqué à droite du titre (« 3 à faire »).
+- **Petit bouton pour tout voir** : « Voir les 2 autres · 1 fait » déroule l'ensemble (à faire et déjà fait), « Réduire » replie.
+- **Logo de l'action ou de l'ETF** devant chaque achat (une coche verte s'y ajoute une fois l'achat validé).
+- Quand tout est fait : « Tout est fait ce mois-ci ».
+- Le rappel de sauvegarde passe après les achats et mises de côté du mois.
+- Tests : parcours-accueil 171/171 · snowball 133/133.
+
 ## Version 72 — nouveau nom « snowball »
 - **Le nom « snowball » s'écrit en Montserrat Alternates**, demi-gras, lettres serrées (proposition n° 6), en bleu : plus rond, dans l'esprit des boules du logo.
 - Partout : barre du haut, écran de lancement, page « Confidentialité et à propos » et le mot « snowball » dans les textes (« Votre snowball », « Ma snowball »…). Le reste de l'appli garde ses polices.

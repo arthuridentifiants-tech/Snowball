@@ -119,10 +119,22 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     ok(await p.evaluate(() => !!document.querySelector('.brand-icon svg circle') && !document.getElementById('splash')), 'mini-logo dans la barre du haut, écran de lancement retiré');
     ok(await p.evaluate(() => getComputedStyle(document.body).fontVariantNumeric.includes('tabular-nums')), 'chiffres de même largeur');
     ok(!/k€/.test(await p.locator('.ess-row').first().innerText()), 'L’essentiel : montant complet (pas de k€)');
+    // v73 : une seule chose à faire à la fois, logo de l'action, bouton pour tout voir
+    ok(await p.locator('#app .n-todo').count() === 1, 'Ce mois-ci : une seule ligne à la fois');
+    ok(await p.locator('#app .n-todo .n-todo-lg .lg').count() === 1, 'Ce mois-ci : logo de l’action à acheter');
+    const firstT = await p.locator('#app .n-todo b').first().innerText();
+    await p.click('#app .n-unfold'); await p.waitForTimeout(250);
+    ok(await p.locator('#app .n-todo').count() > 1 && /Réduire/.test(await p.locator('#app .n-unfold').innerText()), 'Ce mois-ci : le bouton déroule l’ensemble');
     ok(await p.locator('.n-todo', { hasText: 'Sauvegarder mes données' }).count() === 1, 'rappel de sauvegarde sur l’Accueil');
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 3000 }).catch(() => null), p.locator('.n-todo', { hasText: 'Sauvegarder mes données' }).locator('button').click()]);
     await p.waitForTimeout(500);
     ok(dl && await p.locator('.n-todo', { hasText: 'Sauvegarder mes données' }).count() === 0, 'sauvegarde faite : le rappel disparaît');
+    await p.evaluate(() => { HOME_ALL = false; render(); }); await p.waitForTimeout(200);
+    const n0 = await p.evaluate(() => monthPlan().filter(x => !x.done).length), s0 = await p.locator('#app .n-todo').first().innerText();
+    await p.locator('#app .n-todo button').first().click(); await p.waitForTimeout(150);
+    await p.fill('.modal-overlay input[placeholder="Prix payé"]', '100'); await p.locator('.modal-overlay input[placeholder="Prix payé"]').dispatchEvent('input');
+    await p.click('.modal-overlay .btn-primary'); await p.waitForTimeout(300);
+    ok(await p.evaluate(n => monthPlan().filter(x => !x.done).length === n - 1, n0) && await p.locator('#app .n-todo').count() === 1 && (await p.locator('#app .n-todo').first().innerText()) !== s0, 'Ce mois-ci : une fois validée, la suivante arrive');
     await p.click('#btn-eye'); await p.waitForTimeout(300);
     const hidden = await p.locator('#app').innerText();
     ok(!/\d\s?€/.test(hidden) && /•••/.test(hidden), 'mode discret : montants masqués');
@@ -131,7 +143,7 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     await p.evaluate(() => { location.hash = '#/a'; }); await p.waitForTimeout(250);
     ok(await p.locator('.n-fresh').count() === 1, 'Mon argent : date de mise à jour des cours et des soldes');
     await p.evaluate(() => openAboutModal()); await p.waitForTimeout(150);
-    ok(/Version 72/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
+    ok(/Version 73/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
     const tap = async c => { for (const k of c) await p.click(`#lock .lk-k[aria-label="${k}"]`); await p.waitForTimeout(250); };
     await p.evaluate(() => { $('#modal-root').innerHTML = ''; openPinModal(); }); await p.waitForTimeout(150);
     ok(/Choisissez un code/.test(await p.locator('#lock').innerText()), 'code : création avec le pavé numérique');
