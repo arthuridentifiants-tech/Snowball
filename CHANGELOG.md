@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## Version 72 — nouveau nom « snowball »
+- **Le nom « snowball » s'écrit en Montserrat Alternates**, demi-gras, lettres serrées (proposition n° 6), en bleu : plus rond, dans l'esprit des boules du logo.
+- Partout : barre du haut, écran de lancement, page « Confidentialité et à propos » et le mot « snowball » dans les textes (« Votre snowball », « Ma snowball »…). Le reste de l'appli garde ses polices.
+- Police chargée depuis Google Fonts, comme les autres.
+- Tests : parcours-accueil 171/171 · snowball 129/129.
+
 ## Version 71 — Budget refait, grosses dépenses déduites
 - **Calcul** : les grosses dépenses de l'année (taxe foncière, assurance, vacances…), lissées sur 12 mois, sont maintenant **déduites de ce qui vous reste chaque mois**, partout : Budget, Mes coûts (barre, légende, diagramme de flux), L'essentiel, Mes projets, santé financière (taux d'épargne), questionnaire et message pour l'IA. Avant, elles étaient affichées mais pas déduites.
 - **Écran Budget repensé** :

@@ -33,7 +33,7 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     for (const r of ['#/', '#/b', '#/n', '#/s']) { await p.evaluate(x => { location.hash = x; }, r); await p.waitForTimeout(200); if (/boule/i.test(await p.locator('#app, main, body').first().innerText())) bad.push(r); }
     ok(!bad.length, 'plus de « boule » à l’écran', bad.join(' '));
     await p.evaluate(() => { location.hash = '#/'; }); await p.waitForTimeout(200);
-    ok(await p.evaluate(() => { const e = document.querySelector('.n-kick .sb'); return !!e && e.textContent === 'snowball' && /Fraunces/.test(getComputedStyle(e).fontFamily); }), 'Accueil : « Votre snowball » dans la typographie du logo'); }
+    ok(await p.evaluate(() => { const e = document.querySelector('.n-kick .sb'); return !!e && e.textContent === 'snowball' && /Montserrat Alternates/.test(getComputedStyle(e).fontFamily) && getComputedStyle(document.querySelector('.brand')).fontFamily.includes('Montserrat Alternates'); }), 'le nom « snowball » (barre du haut et textes) en Montserrat Alternates, comme le logo'); }
   // 3. Chiffres de la démo
   await p.evaluate(() => { location.hash = '#/a'; }); await p.waitForTimeout(300);
   ok(/7/.test(await p.locator('body').innerText()) && await p.evaluate(() => S.envs.length) === 7, 'démo : 7 comptes');
@@ -131,7 +131,7 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     await p.evaluate(() => { location.hash = '#/a'; }); await p.waitForTimeout(250);
     ok(await p.locator('.n-fresh').count() === 1, 'Mon argent : date de mise à jour des cours et des soldes');
     await p.evaluate(() => openAboutModal()); await p.waitForTimeout(150);
-    ok(/Version 71/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
+    ok(/Version 72/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
     const tap = async c => { for (const k of c) await p.click(`#lock .lk-k[aria-label="${k}"]`); await p.waitForTimeout(250); };
     await p.evaluate(() => { $('#modal-root').innerHTML = ''; openPinModal(); }); await p.waitForTimeout(150);
     ok(/Choisissez un code/.test(await p.locator('#lock').innerText()), 'code : création avec le pavé numérique');
