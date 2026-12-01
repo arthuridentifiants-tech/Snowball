@@ -53,7 +53,7 @@
     const c = { Bourse: Math.round(14000 * g), Crypto: Math.round(3600 * g), 'Épargne': Math.round(42000 * g), Immobilier: Math.round(240000 - 160000), Autres: 0 };
     hist.push({ d: day(k), v: Object.values(c).reduce((a, x) => a + x, 0), c });
   }
-  const S = { envs, loans: [{ kind: 'Crédit auto', name: 'Crédit auto', amt: 12000, rate: 4.2, yrs: 5, start: ym(Y - 1, 5), ins: 8, fees: 150 }],
+  const S = { envs, loans: [{ kind: 'auto', name: 'Crédit auto', amt: 12000, rate: 4.2, yrs: 5, start: ym(Y - 1, 5), ins: 8, fees: 150 }],
     goals, st, bud, hist, target: { Bourse: 40, Crypto: 5, 'Épargne': 25, Immobilier: 30, Autres: 0 },
     theme: 'light', urlMode: 'off', url: '', wz: { v: 1, done: true, open: false }, onbDone: true, done: true };
   localStorage.setItem('pf.v1', JSON.stringify(S));

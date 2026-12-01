@@ -131,7 +131,7 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     await p.evaluate(() => { location.hash = '#/a'; }); await p.waitForTimeout(250);
     ok(await p.locator('.n-fresh').count() === 1, 'Mon argent : date de mise à jour des cours et des soldes');
     await p.evaluate(() => openAboutModal()); await p.waitForTimeout(150);
-    ok(/Version 69/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
+    ok(/Version 70/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
     const tap = async c => { for (const k of c) await p.click(`#lock .lk-k[aria-label="${k}"]`); await p.waitForTimeout(250); };
     await p.evaluate(() => { $('#modal-root').innerHTML = ''; openPinModal(); }); await p.waitForTimeout(150);
     ok(/Choisissez un code/.test(await p.locator('#lock').innerText()), 'code : création avec le pavé numérique');
@@ -201,6 +201,53 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
   ok(await p.evaluate(() => S.theme === 'dark' && S.envs.length === 7), 'données conservées après rechargement');
   ok(p.errs.length === 0, 'aucune erreur JS (démo)', p.errs.join(' | '));
   await ctx.close();
+  // 5 bis. Calculs et saisies (v70) : impôts, frais, achat sur PEA en actions entières, achat fractionné, suppressions, budget
+  { const { ctx, p } = await mk(); await p.goto(DEMO + '?reset'); await p.waitForTimeout(600);
+    const pea = await p.evaluate(() => S.envs.find(e => e.type === 'pea').id), cto = await p.evaluate(() => S.envs.find(e => e.type === 'cto').id);
+    ok(await p.evaluate(id => { const e = S.envs.find(x => x.id === id), a = agg(e.lines); return Math.abs(taxe(e) - (a.v - a.c) * 0.186) < 0.01 && Math.round(taxe(e)) === 296; }, pea), 'impôt latent du PEA = plus-value × 18,6 %');
+    ok(await p.evaluate(id => Math.round(taxe(S.envs.find(x => x.id === id))) === 374, cto), 'impôt latent du compte-titres = plus-value × 31,4 %');
+    ok(await p.evaluate(id => { const e = S.envs.find(x => x.id === id); return taxe(e) === 0 || agg(e.lines).v <= agg(e.lines).c; }, await p.evaluate(() => S.envs.find(e => e.type === 'la').id)), 'pas d’impôt sur le Livret A');
+    ok(await p.evaluate(id => Math.round(fees(S.envs.find(x => x.id === id))) === 25, pea), 'frais du PEA = frais de l’ETF (0,38 % de 6 540 €)');
+    // Achat sur PEA : actions entières uniquement, seul le montant investi compte
+    const r = await p.evaluate(id => { const b = { m: nowMonth(), sym: 'CW8.PA', name: 'Amundi MSCI World UCITS ETF', env: id, amt: 1000, kind: 'ETF' }; (S.st[nowYear()].b).push(b); window._b = b; const l = S.envs.find(x => x.id === id).lines.find(x => x.sym === 'CW8.PA'); window._q0 = l.qty; openExecuteBuyModal(b); return true; }, pea);
+    await p.waitForTimeout(150);
+    await p.fill('.modal-overlay input[placeholder="Prix payé"]', '190,48'); await p.locator('.modal-overlay input[placeholder="Prix payé"]').dispatchEvent('input');
+    ok(await p.inputValue('.modal-overlay .n-stepper input') === '5', 'PEA : nombre de parts entier, arrondi vers le bas (1 000 € ÷ 190,48 € → 5)');
+    ok(/5 parts × 190,48\s?€ = 952,40\s?€ investis/.test(await p.locator('.n-exec-recap').innerText()), 'PEA : récapitulatif « 5 parts × 190,48 € = 952,40 € investis »');
+    await p.click('.modal-overlay .btn-primary'); await p.waitForTimeout(200);
+    ok(await p.evaluate(id => { const l = S.envs.find(x => x.id === id).lines.find(x => x.sym === 'CW8.PA'); return l.qty === window._q0 + 5 && Math.abs(window._b.done.e - 952.4) < 0.001; }, pea), 'PEA : 5 parts ajoutées, seuls 952,40 € comptés comme investis');
+    // Achat fractionné possible ailleurs (compte-titres)
+    await p.evaluate(id => { const b = { m: nowMonth(), sym: 'AAPL', name: 'Apple', env: id, amt: 500, kind: 'Action' }; S.st[nowYear()].b.push(b); window._b2 = b; openExecuteBuyModal(b); }, cto); await p.waitForTimeout(150);
+    await p.fill('.modal-overlay input[placeholder="Prix payé"]', '200'); await p.locator('.modal-overlay input[placeholder="Prix payé"]').dispatchEvent('input');
+    ok(+(await p.inputValue('.modal-overlay input[placeholder="Calcul…"]')).replace(',', '.') === 2.5, 'compte-titres : fractions possibles (500 € ÷ 200 € → 2,5)');
+    await p.evaluate(() => { $('#modal-root').innerHTML = ''; });
+    // Grosse dépense annuelle : mise de côté mensuelle recalculée
+    const before = await p.evaluate(() => (getBudget().annualBills || []).reduce((t, b) => t + b.amt, 0));
+    await p.evaluate(() => openAddAnnualBillModal(getBudget())); await p.waitForTimeout(100);
+    await p.fill('.modal-overlay input[placeholder^="ex. Taxe"]', 'Assurance auto'); await p.fill('.modal-overlay input[placeholder="ex. 1200"]', '600');
+    await p.click('.modal-overlay .btn-primary'); await p.waitForTimeout(150);
+    ok(await p.evaluate(() => (getBudget().annualBills || []).some(b => b.name === 'Assurance auto' && b.amt === 600)), 'budget : grosse dépense annuelle ajoutée');
+    await p.evaluate(() => { location.hash = '#/u'; }); await p.waitForTimeout(300);
+    ok(new RegExp(Math.round((before + 600) / 12) + '\\s?€ /mois').test(await p.locator('#app').innerText()), 'budget : mise de côté mensuelle = total annuel ÷ 12');
+    const sp0 = await p.evaluate(() => allBudgetSpend(getBudget()));
+    await p.evaluate(() => { const g = getBudget().groups.daily; g.items[0].amt += 100; save(); });
+    ok(await p.evaluate(sp => allBudgetSpend(getBudget()) === sp + 100 && keyFigures().cap === getBudget().rev - allBudgetSpend(getBudget()) - provMonthly(), sp0), 'budget : dépenses et épargne possible recalculées');
+    // Supprimer un crédit, une ligne, un compte
+    await p.evaluate(() => { S.loans.push({ id: 'x1', kind: 'Crédit inconnu', name: 'Test', amt: 1000, rate: 2, yrs: 2, start: '2025-01' }); openDebtEditor(S.loans[1]); }); await p.waitForTimeout(150);
+    ok(await p.locator('.modal-overlay').count() === 1, 'crédit d’un type inconnu : la fenêtre s’ouvre quand même');
+    await p.evaluate(() => { $('#modal-root').innerHTML = ''; S.loans.pop(); });
+    await p.evaluate(() => openDebtEditor(S.loans[0])); await p.waitForTimeout(150);
+    await p.locator('.modal-overlay .btn-danger').click(); await p.waitForTimeout(200);
+    if (await p.locator('.modal-overlay .btn-danger').count()) { await p.locator('.modal-overlay .btn-danger').click(); await p.waitForTimeout(200); }
+    ok(await p.evaluate(() => loansList().length === 0), 'crédit supprimé');
+    await p.evaluate(id => { const e = S.envs.find(x => x.id === id); location.hash = '#/l/' + id + '/' + e.lines.find(l => l.sym === 'MC.PA').id; }, pea); await p.waitForTimeout(300);
+    await p.click('#app .n-del'); await p.waitForTimeout(150); await p.click('.modal-overlay .btn-danger'); await p.waitForTimeout(300);
+    ok(await p.evaluate(id => !S.envs.find(x => x.id === id).lines.some(l => l.sym === 'MC.PA') && location.hash === '#/e/' + id, pea), 'ligne supprimée, retour au compte');
+    await p.evaluate(id => { location.hash = '#/e/' + id; }, cto); await p.waitForTimeout(300);
+    await p.click('#app .n-del'); await p.waitForTimeout(150); await p.click('.modal-overlay .btn-danger'); await p.waitForTimeout(300);
+    ok(await p.evaluate(id => !S.envs.some(x => x.id === id) && location.hash === '#/a', cto), 'compte supprimé, retour à Mon argent');
+    ok(p.errs.length === 0, 'aucune erreur JS (calculs et saisies)', p.errs.join(' | '));
+    await ctx.close(); }
   // 6. Petit écran (320 px) : pas de défilement horizontal
   { const { ctx, p } = await mk(320); await p.goto(DEMO + '?reset'); await p.waitForTimeout(500);
     for (const r of ['#/', '#/a', '#/n', '#/g', '#/s']) {

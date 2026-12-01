@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## Version 70 — code allégé et tests complétés
+- **Nettoyage du code** : 36 éléments que plus rien n'utilisait sont retirés (ancien tableau de bord de la v17, anciens widgets, ancienne version compacte du message IA…). Le fichier passe de 10 702 à 9 889 lignes (−59 Ko). Repérage par analyse du code JavaScript (et non par recherche de texte), répété jusqu'à ce qu'il ne reste rien d'inutilisé.
+- **Robustesse** : un crédit dont le type n'est pas reconnu (sauvegarde ancienne ou modifiée) ne bloque plus la fenêtre de modification.
+- **Finitions** : « Supprimer cette ligne » en lien discret, « Valider l'achat » au lieu d'« Exécuter l'ordre ».
+- **16 vérifications ajoutées** : impôt latent du PEA (18,6 %) et du compte-titres (31,4 %), frais du PEA, achat sur PEA en parts entières (1 000 € ÷ 190,48 € → 5 parts, seuls 952,40 € comptés), achat fractionné sur compte-titres, grosse dépense annuelle et mise de côté mensuelle, recalcul du budget, suppression d'un crédit, d'une ligne et d'un compte.
+- Tests : parcours-accueil 171/171 · snowball 123/123.
+
 ## Version 69 — écrans « Tout le détail » harmonisés
 - **Même style que les 5 onglets** sur les écrans de détail (budget, frais et impôts, crédits, plan complet, page d'un compte, d'un titre, d'un projet, d'une classe) : cartes arrondies sans ombre, titres de section avec la pastille, grands chiffres dans la police des titres, pastilles discrètes, bouton retour « ‹ … ».
 - **Nouveaux titres** : « Votre budget du mois », « Grosses dépenses de l'année », « Dépenses par catégorie », « Frais et impôts par compte », « Effet des frais dans le temps », « Vos crédits », « Plan 2026 », « Gérer le plan », « Mises de côté », « Ce que contient ce compte », « Frais et impôts », « Ajouter une ligne ».
