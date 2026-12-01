@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Version 71 — Budget refait, grosses dépenses déduites
+- **Calcul** : les grosses dépenses de l'année (taxe foncière, assurance, vacances…), lissées sur 12 mois, sont maintenant **déduites de ce qui vous reste chaque mois**, partout : Budget, Mes coûts (barre, légende, diagramme de flux), L'essentiel, Mes projets, santé financière (taux d'épargne), questionnaire et message pour l'IA. Avant, elles étaient affichées mais pas déduites.
+- **Écran Budget repensé** :
+  1. un seul résumé en haut : il vous reste, avec la barre, puis Revenus (à toucher pour modifier) → Dépenses du mois → Grosses dépenses lissées → Mises de côté → Il vous reste ;
+  2. plus de gros boutons « Questionnaire guidé » / « Modifier mes revenus » ;
+  3. grosses dépenses en liste simple (« janvier · soit 92 € par mois ») ; on touche une ligne pour la modifier ou la supprimer ; « + Ajouter » dans le titre ;
+  4. catégories repliées avec leur total ; un toucher les ouvre pour modifier les montants, ajouter une ligne ou renommer ; plus de corbeilles rouges partout ;
+  5. en bas, deux liens discrets : « Refaire le budget pas à pas » et « J'ai vérifié mon budget aujourd'hui » (ancienne revue annuelle).
+- Tests : parcours-accueil 171/171 (calcul de capacité adapté : 2 130 € → 2 020 € avec 110 €/mois de grosses dépenses) · snowball 129/129.
+
 ## Version 70 — code allégé et tests complétés
 - **Nettoyage du code** : 36 éléments que plus rien n'utilisait sont retirés (ancien tableau de bord de la v17, anciens widgets, ancienne version compacte du message IA…). Le fichier passe de 10 702 à 9 889 lignes (−59 Ko). Repérage par analyse du code JavaScript (et non par recherche de texte), répété jusqu'à ce qu'il ne reste rien d'inutilisé.
 - **Robustesse** : un crédit dont le type n'est pas reconnu (sauvegarde ancienne ou modifiée) ne bloque plus la fenêtre de modification.

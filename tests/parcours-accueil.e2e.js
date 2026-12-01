@@ -189,7 +189,8 @@ const ok = (name, cond, extra) => { results.push([cond ? 'PASS' : 'FAIL', name, 
   await page.fill('.wz-amount-in', '120'); await next();
   ok('annual bills listed with monthly set-aside', (await title()) === 'Vos dépenses annuelles' && (await page.textContent('.wz-card')).includes('Permis de pêche') && (await page.textContent('.wz-total')).includes('110'));
   await next(); ok('c-sum', (await title()) === 'Chaque mois, il vous reste');
-  ok('capacity = 3500-400-100-870 = 2130', await page.evaluate(() => wzCap()) === 2130);
+  // v71 : les grosses dépenses de l'année (1 200 € + 120 € = 110 €/mois) sont déduites de ce qui reste
+  ok('capacity = 3500-400-100-870-110 = 2020', await page.evaluate(() => wzCap()) === 2020);
   await shot('15-csum');
   await next(); ok('g-intro', (await title()) === 'Vos projets');
   await next(); ok('goal type (multi)', (await title()) === 'Quels projets vous tiennent à cœur ?');

@@ -131,7 +131,7 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     await p.evaluate(() => { location.hash = '#/a'; }); await p.waitForTimeout(250);
     ok(await p.locator('.n-fresh').count() === 1, 'Mon argent : date de mise à jour des cours et des soldes');
     await p.evaluate(() => openAboutModal()); await p.waitForTimeout(150);
-    ok(/Version 70/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
+    ok(/Version 71/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
     const tap = async c => { for (const k of c) await p.click(`#lock .lk-k[aria-label="${k}"]`); await p.waitForTimeout(250); };
     await p.evaluate(() => { $('#modal-root').innerHTML = ''; openPinModal(); }); await p.waitForTimeout(150);
     ok(/Choisissez un code/.test(await p.locator('#lock').innerText()), 'code : création avec le pavé numérique');
@@ -228,10 +228,23 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     await p.click('.modal-overlay .btn-primary'); await p.waitForTimeout(150);
     ok(await p.evaluate(() => (getBudget().annualBills || []).some(b => b.name === 'Assurance auto' && b.amt === 600)), 'budget : grosse dépense annuelle ajoutée');
     await p.evaluate(() => { location.hash = '#/u'; }); await p.waitForTimeout(300);
-    ok(new RegExp(Math.round((before + 600) / 12) + '\\s?€ /mois').test(await p.locator('#app').innerText()), 'budget : mise de côté mensuelle = total annuel ÷ 12');
+    ok(new RegExp(Math.round((before + 600) / 12) + '\\s?€ à mettre de côté chaque mois').test(await p.locator('#app').innerText()), 'budget : mise de côté mensuelle = total annuel ÷ 12');
     const sp0 = await p.evaluate(() => allBudgetSpend(getBudget()));
     await p.evaluate(() => { const g = getBudget().groups.daily; g.items[0].amt += 100; save(); });
-    ok(await p.evaluate(sp => allBudgetSpend(getBudget()) === sp + 100 && keyFigures().cap === getBudget().rev - allBudgetSpend(getBudget()) - provMonthly(), sp0), 'budget : dépenses et épargne possible recalculées');
+    ok(await p.evaluate(sp => allBudgetSpend(getBudget()) === sp + 100 && Math.abs(keyFigures().cap - (getBudget().rev - allBudgetSpend(getBudget()) - provMonthly() - (getBudget().annualBills || []).reduce((x, b) => x + b.amt, 0) / 12)) < 0.01, sp0), 'budget : il reste = revenus − dépenses − mises de côté − grosses dépenses lissées');
+    // Écran Budget v71 : résumé, catégories repliées, grosses dépenses modifiables d'un toucher
+    await p.evaluate(() => { location.hash = '#/x'; location.hash = '#/u'; }); await p.waitForTimeout(300);
+    const bt = await p.locator('#app').innerText();
+    ok(/Il vous reste/.test(bt) && /Grosses dépenses, lissées/.test(bt) && !/Questionnaire guidé|Modifier mes revenus|Calculateur/.test(bt), 'Budget : un seul résumé, plus de gros boutons');
+    ok(await p.locator('#app .bud-i input').count() === 0, 'Budget : catégories repliées par défaut');
+    await p.locator('#app .bud-gh').first().click(); await p.waitForTimeout(250);
+    ok(await p.locator('#app .bud-i input').count() > 0, 'Budget : une catégorie s’ouvre d’un toucher');
+    await p.locator('#app .n-row', { hasText: 'Assurance auto' }).click(); await p.waitForTimeout(150);
+    ok(/Modifier la dépense/.test(await p.locator('.modal-overlay').innerText()) && await p.inputValue('.modal-overlay input[placeholder="ex. 1200"]') === '600', 'Budget : toucher une grosse dépense ouvre sa fiche');
+    await p.fill('.modal-overlay input[placeholder="ex. 1200"]', '900'); await p.click('.modal-overlay .btn-primary'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => getBudget().annualBills.find(b => b.name === 'Assurance auto').amt === 900), 'Budget : grosse dépense modifiée');
+    await p.locator('#app .n-row', { hasText: 'Assurance auto' }).click(); await p.waitForTimeout(150); await p.click('.modal-overlay .n-del'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => !getBudget().annualBills.some(b => b.name === 'Assurance auto')), 'Budget : grosse dépense supprimée depuis sa fiche');
     // Supprimer un crédit, une ligne, un compte
     await p.evaluate(() => { S.loans.push({ id: 'x1', kind: 'Crédit inconnu', name: 'Test', amt: 1000, rate: 2, yrs: 2, start: '2025-01' }); openDebtEditor(S.loans[1]); }); await p.waitForTimeout(150);
     ok(await p.locator('.modal-overlay').count() === 1, 'crédit d’un type inconnu : la fenêtre s’ouvre quand même');

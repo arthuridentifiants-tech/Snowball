@@ -946,6 +946,33 @@ body { background-color: var(--bg-app); letter-spacing: -0.005em; font-variant-n
 .row-avatar { border-radius: 12px; }
 .n-del { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--down); padding: 8px 12px; border-radius: 10px; cursor: pointer; opacity: .85; }
 .n-del:active { background: var(--down-light); }
+/* v71 : écran Budget */
+.bud-sum { margin-top: 14px; }
+.bud-r { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 10px 0; background: none; border: 0; border-top: 1px solid var(--border); font: inherit; font-size: 14px; color: var(--ink); text-align: left; }
+button.bud-r { cursor: pointer; }
+.bud-r span { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-secondary); }
+.bud-r span svg { color: var(--muted); }
+.bud-r b { font-weight: 700; }
+.bud-r.strong span { color: var(--ink); font-weight: 700; }
+.bud-r.strong b { font-size: 16px; }
+.bud-g { padding: 0; overflow: hidden; }
+.bud-gh { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 16px; background: none; border: 0; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.bud-gh i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.bud-gh span { flex: 1; font-weight: 600; font-size: 15px; }
+.bud-gh b { font-weight: 700; }
+.bud-gh svg { color: var(--muted); transition: transform .2s; }
+.bud-g.open .bud-gh svg { transform: rotate(90deg); }
+.bud-gb { border-top: 1px solid var(--border); padding: 4px 16px 10px; }
+.bud-i { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.bud-i span { flex: 1; min-width: 0; font-size: 14px; color: var(--ink-secondary); }
+.bud-i input { width: 96px !important; flex: none; text-align: right; padding: 7px 10px !important; }
+.bud-x { width: 30px; height: 30px; flex: none; border: 0; border-radius: 8px; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.bud-x:active { background: var(--down-light); color: var(--down); }
+.bud-acts { display: flex; gap: 16px; padding-top: 8px; }
+.bud-acts button, .bud-links button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--primary); padding: 4px 0; cursor: pointer; }
+.bud-links { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 22px 2px 0; }
+.bud-links button { color: var(--muted); }
+.n-view .n-sub + .n-wh { margin-top: 22px; }
 
 /* Boutons : pilules légères */
 .btn { border-radius: 999px; font-weight: 600; padding: 12px 20px; }
@@ -2446,7 +2473,7 @@ function healthData() {
       info: `Nombre de mois de dépenses couverts par vos livrets. 25 points à partir de 6 mois, 18 à 3 mois, 8 à 1 mois. Vous : ${fr1(mo)} mois.` });
   }
   if (B.rev > 0) {
-    const r = (B.rev - spend - provMonthly()) / B.rev;
+    const r = (B.rev - spend - provMonthly() - annMonthly(B)) / B.rev;
     cr.push({ n: 'Taux d’épargne', p: r >= 0.2 ? 25 : r >= 0.1 ? 18 : r > 0 ? 8 : 0, tip: `Vous épargnez ${P0.format(Math.max(0, r))} de vos revenus : visez 20 %.`,
       v: `${P0.format(Math.max(0, r))} de vos revenus, soit ${E0.format(Math.max(0, B.rev * r))} par mois`, adv: `Il manque ${E0.format(Math.max(0, B.rev * (0.2 - r)))} par mois pour atteindre 20 %. Regardez vos plus gros postes dans Mes coûts.`,
       info: `Part de vos revenus mise de côté chaque mois (d’après votre budget). 25 points à partir de 20 %, 18 à 10 %. Vous : ${P0.format(Math.max(0, r))}.` });
@@ -4895,6 +4922,9 @@ function totalGroupSpend(grp) {
   return (grp.items || []).reduce((a, it) => a + (it.amt || 0), 0);
 }
 
+// v71 : les grosses dépenses de l'année, lissées sur 12 mois, sont déduites de ce qui reste chaque mois
+const annMonthly = B => ((B || getBudget()).annualBills || []).reduce((t, b) => t + (b.amt || 0), 0) / 12;
+
 function allBudgetSpend(B) {
   let tot = 0;
   for (const gk in B.groups) {
@@ -5079,208 +5109,76 @@ function sankey(D) {
 
 
 
+// Écran Budget (v71) : un résumé, les grosses dépenses en liste, les catégories repliées ; le détail s'ouvre d'un toucher
+const BUD_OPEN = {};
 function vTools() {
   const B = getBudget();
   if (B.step != null) return budQ(B);
+  const K = keyFigures(), ann = K.ann, prov = K.prov, cap = K.cap;
+  const box = h('div', { class: 'n-view', style: '--cc: var(--ch2); --cl: var(--ch2-l);' }, nHead('Combien me reste-t-il ?', 'Budget du mois'));
 
-  const spend = allBudgetSpend(B);
-  const prov = provMonthly();
-  const freeSavings = B.rev - spend - prov;
-  const rate = B.rev > 0 ? (freeSavings / B.rev) : 0;
+  // 1. Le résumé : revenus → dépenses → il reste
+  const line = (k, v, opt = {}) => h(opt.fn ? 'button' : 'div', { class: 'bud-r' + (opt.strong ? ' strong' : ''), onclick: opt.fn || null },
+    h('span', null, k, opt.fn ? getIcon('edit', 13) : null), h('b', { class: 'num', style: opt.col ? `color: ${opt.col};` : null }, v));
+  box.append(h('div', { class: 'n-card' },
+    nKick('Chaque mois, il vous reste', cap >= 0 ? 'var(--up)' : 'var(--down)'),
+    h('div', { class: 'n-big num', style: `font-size: 34px; color: ${cap >= 0 ? 'var(--up)' : 'var(--down)'};` }, B.rev > 0 ? nE(cap) : '—'),
+    B.rev > 0 ? h('div', { class: 'n-bar2' }, ...[[K.spend, 'var(--ch2)'], [ann, 'var(--c4)'], [prov, 'var(--warn)'], [Math.max(0, cap), 'var(--up)']].filter(x => x[0] > 0).map(([v, c]) => h('i', { style: `flex: ${v}; background: ${c};` }))) : null,
+    h('div', { class: 'bud-sum' },
+      line('Revenus nets', B.rev > 0 ? nE(B.rev) : 'À renseigner', { fn: () => openRevenueEditModal(B) }),
+      line('Dépenses du mois', '− ' + nE(K.spend)),
+      ann > 0 ? line('Grosses dépenses, lissées', '− ' + nE(ann)) : null,
+      prov > 0 ? line('Mises de côté prévues', '− ' + nE(prov)) : null,
+      line('Il vous reste', nE(cap), { strong: true, col: cap >= 0 ? 'var(--up)' : 'var(--down)' }))));
 
-  const container = h('div', null);
+  // 2. Grosses dépenses de l'année
+  const bills = (B.annualBills || []).slice().sort((x, y) => (x.dueMonth || 0) - (y.dueMonth || 0));
+  box.append(nWh('Grosses dépenses de l’année', 'var(--c4)', '+ Ajouter', () => openAddAnnualBillModal(B)));
+  box.append(bills.length
+    ? nTight(...bills.map(b => nRow({ t: b.name, s: `${MONTHS_L[b.dueMonth || 0]} · soit ${nE(b.amt / 12)} par mois`, v: nE(b.amt), onclick: () => openAddAnnualBillModal(B, b) })))
+    : nTight(nRow({ t: 'Aucune pour l’instant', s: 'Taxe foncière, assurance auto, vacances… : lissées sur 12 mois.', onclick: () => openAddAnnualBillModal(B), vs: h('span', { class: 'n-pill' }, 'Ajouter') })));
+  if (bills.length) box.append(nSub(`${nE(ann * 12)} par an : ${nE(ann)} à mettre de côté chaque mois, déjà déduits ci-dessus.`));
 
-  // Bannière Héro Trésorerie
-  container.append(
-    h('div', { class: 'hero-banner' },
-      h('div', { class: 'hero-title' }, getIcon('calculator', 15), 'Votre budget du mois'),
-      h('div', { class: `hero-val num ${freeSavings < 0 ? 'down' : 'up'}` }, E0.format(freeSavings)),
-      h('div', { style: 'font-size: 13.5px; color: var(--muted);' },
-        B.rev > 0 ? `Épargne libre nette chaque mois (${P0.format(rate)} des revenus)` : 'Renseignez vos revenus pour calculer votre trésorerie'
-      ),
-      h('div', { class: 'hero-pills' },
-        h('span', { class: 'status-pill' }, `Revenus : ${E0.format(B.rev)}`),
-        h('span', { class: 'status-pill' }, `Dépenses : ${E0.format(spend)}`),
-        prov > 0 ? h('span', { class: 'status-pill' }, `Mises de côté : ${E0.format(prov)}`) : null
-      )
-    ),
-    h('div', { style: 'display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;' },
-      h('button', { class: 'btn btn-secondary', onclick: () => { B.step = 0; save(); render(); } },
-        getIcon('compass', 16),
-        'Questionnaire guidé'
-      ),
-      h('button', { class: 'btn btn-primary', onclick: () => openRevenueEditModal(B) },
-        getIcon('edit', 16),
-        'Modifier mes revenus'
-      )
-    )
-  );
-
-  // CALCULATEUR DE PAIEMENTS ANNUELS (LIVRET A)
-  container.append(renderAnnualLivretACalculator(B));
-
-  // LES 4 SUPER-CATÉGORIES DE DÉPENSES
-  container.append(
-    h('div', { class: 'section-head' },
-      h('div', { class: 'section-title' }, getIcon('box', 15), 'Dépenses par catégorie'),
-      h('button', { class: 'section-action', onclick: () => openGroupModal(B) }, getIcon('plus', 14), 'Catégorie')
-    )
-  );
-
+  // 3. Dépenses par catégorie (repliées : on touche pour modifier)
+  box.append(nWh('Dépenses par catégorie', 'var(--ch2)', '+ Catégorie', () => openGroupModal(B)));
   for (const gk in B.groups) {
-    const grp = B.groups[gk];
-    const grpTotal = totalGroupSpend(grp);
-
-    const grpCard = h('div', { class: 'card', style: 'margin-bottom: 16px;' },
-      h('div', { style: 'padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--surface-alt);' },
-        h('div', { style: 'display: flex; align-items: center; gap: 8px;' },
-          h('span', { style: `width: 12px; height: 12px; border-radius: 4px; background: ${grp.color || 'var(--primary)'}; flex: none;` }),
-          h('span', { style: 'font-weight: 700; font-size: 15px;' }, grp.name),
-          h('button', { class: 'btn-icon-only', title: 'Modifier le nom', onclick: () => openGroupModal(B, gk) }, getIcon('edit', 14))
-        ),
-        h('span', { class: 'num', style: 'font-weight: 700; font-size: 15px;' }, E0.format(grpTotal))
-      ),
-      h('div', { class: 'list' },
-        ...grp.items.map(item => {
-          return h('div', { class: 'row-item', style: 'cursor: default; gap: 8px;' },
-            h('div', { class: 'row-left', style: 'min-width: 0; flex: 1;' },
-              h('div', { class: 'row-info' },
-                h('div', { class: 'row-title' }, item.name)
-              )
-            ),
-            h('div', { class: 'row-right', style: 'flex-shrink: 0; gap: 6px;' },
-              h('input', {
-                type: 'text',
-                inputmode: 'decimal',
-                placeholder: '0 €',
-                value: item.amt || '',
-                style: 'width: 85px; max-width: 95px; text-align: right; padding: 6px 8px;',
-                onchange: (e) => {
-                  item.amt = Math.max(0, pf(e.target.value) || 0);
-                  save();
-                  render();
-                }
-              }),
-              h('button', { class: 'btn btn-danger btn-sm', style: 'padding: 5px 8px;', title: 'Supprimer', onclick: () => {
-                grp.items = grp.items.filter(it => it.id !== item.id);
-                save();
-                toast(`Poste « ${item.name} » supprimé`);
-                render();
-              } }, getIcon('trash', 14))
-            )
-          );
-        })
-      ),
-      h('div', { style: 'padding: 10px 18px; background: var(--surface); border-top: 1px solid var(--border);' },
-        h('button', { class: 'section-action', onclick: () => openAddBudgetItemModal(grp) },
-          getIcon('plus', 14),
-          `Ajouter une sous-catégorie dans ${grp.name}`
-        )
-      )
-    );
-
-    container.append(grpCard);
+    const g = B.groups[gk], tot = totalGroupSpend(g), open = !!BUD_OPEN[gk];
+    const head = h('button', { class: 'bud-gh', 'aria-expanded': String(open), onclick: () => { BUD_OPEN[gk] = !open; render(); } },
+      h('i', { style: `background: ${g.color || 'var(--primary)'};` }), h('span', null, g.name), h('b', { class: 'num' }, nE(tot)), getIcon('chevron-right', 16));
+    const body = open ? h('div', { class: 'bud-gb' },
+      ...g.items.map(item => h('div', { class: 'bud-i' },
+        h('span', null, item.name),
+        h('input', { type: 'text', inputmode: 'decimal', placeholder: '0', value: item.amt || '', 'aria-label': `Montant ${item.name}`, onchange: ev => { item.amt = Math.max(0, pf(ev.target.value) || 0); save(); render(); } }),
+        h('button', { class: 'bud-x', 'aria-label': `Supprimer ${item.name}`, onclick: () => { g.items = g.items.filter(it => it.id !== item.id); save(); toast(`« ${item.name} » supprimé`); render(); } }, getIcon('x', 14)))),
+      h('div', { class: 'bud-acts' },
+        h('button', { onclick: () => openAddBudgetItemModal(g) }, getIcon('plus', 13), 'Ajouter une ligne'),
+        h('button', { onclick: () => openGroupModal(B, gk) }, getIcon('edit', 13), 'Renommer'))) : null;
+    box.append(h('div', { class: 'n-card bud-g' + (open ? ' open' : '') }, head, body));
   }
 
-  // Revue annuelle
-  const daysSinceReview = B.last ? Math.floor((Date.now() - new Date(B.last).getTime()) / 86400000) : null;
-  container.append(
-    h('div', { class: 'card', style: 'padding: 16px; margin-top: 14px;' },
-      h('div', { style: 'font-weight: 700; color: var(--ink);' }, 'Revue annuelle du niveau de vie'),
-      h('div', { style: 'font-size: 13px; color: var(--muted); margin-top: 4px;' },
-        B.last ? `Dernière vérification le ${new Date(B.last).toLocaleDateString('fr-FR')} (${daysSinceReview} jours)` : 'Vérifiez régulièrement votre niveau de vie réel.'
-      ),
-      h('button', { class: 'btn btn-secondary btn-sm', style: 'margin-top: 10px;', onclick: () => {
-        B.last = new Date().toISOString().slice(0, 10);
-        save();
-        toast('Revue annuelle validée');
-        render();
-      } }, 'Valider la revue aujourd’hui')
-    )
-  );
-
-  return container;
+  // 4. Liens discrets
+  const days = B.last ? Math.floor((Date.now() - new Date(B.last).getTime()) / 864e5) : null;
+  box.append(h('div', { class: 'bud-links' },
+    h('button', { onclick: () => { B.step = 0; save(); render(); } }, getIcon('compass', 14), 'Refaire le budget pas à pas'),
+    h('button', { onclick: () => { B.last = new Date().toISOString().slice(0, 10); save(); toast('Budget vérifié aujourd’hui'); render(); } }, getIcon('check', 14),
+      B.last ? `Budget vérifié il y a ${days} jour${days > 1 ? 's' : ''} · revérifier` : 'J’ai vérifié mon budget aujourd’hui')));
+  return box;
 }
 
-// CALCULATEUR DE FACTURES ANNUELLES VERS LIVRET A
-function renderAnnualLivretACalculator(B) {
-  const bills = B.annualBills || (B.annualBills = []);
-  const totalAnnual = bills.reduce((acc, b) => acc + (b.amt || 0), 0);
-  const monthlySavings = totalAnnual / 12;
 
-  const card = h('div', { class: 'card', style: 'margin-top: 20px; border: 1.5px solid var(--border);' },
-    h('div', { style: 'padding: 16px 20px; border-bottom: 1px solid var(--border); background: var(--surface-alt); display: flex; align-items: center; justify-content: space-between;' },
-      h('div', null,
-        h('div', { style: 'font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px;' },
-          getIcon('calendar', 16),
-          'Grosses dépenses de l’année'
-        ),
-        h('div', { style: 'font-size: 12.5px; color: var(--muted); margin-top: 2px;' },
-          'Mettez de côté chaque mois de quoi les payer sans stress.'
-        )
-      ),
-      h('button', { class: 'btn btn-primary btn-sm', onclick: () => openAddAnnualBillModal(B) },
-        getIcon('plus', 14),
-        'Ajouter'
-      )
-    ),
-    h('div', { style: 'padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; background: var(--primary-light);' },
-      h('div', null,
-        h('div', { style: 'font-size: 12.5px; color: var(--primary-text); font-weight: 600;' }, 'À mettre de côté chaque mois'),
-        h('div', { class: 'num up', style: 'font-size: 26px; font-weight: 800; margin-top: 2px;' }, `${E0.format(monthlySavings)} /mois`)
-      ),
-      h('div', { style: 'text-align: right;' },
-        h('div', { style: 'font-size: 12px; color: var(--muted);' }, 'Total sur l’année'),
-        h('div', { class: 'num', style: 'font-size: 18px; font-weight: 700;' }, E0.format(totalAnnual))
-      )
-    ),
-    h('div', { class: 'list' },
-      ...bills.map(b => {
-        return h('div', { class: 'row-item', style: 'cursor: default;' },
-          h('div', { class: 'row-left' },
-            h('div', { class: 'row-avatar' }, getIcon('calendar', 16)),
-            h('div', { class: 'row-info' },
-              h('div', { class: 'row-title' }, b.name),
-              h('div', { class: 'row-sub' }, `Échéance : ${MONTH_NAMES[b.dueMonth]} · soit ${E0.format(b.amt / 12)}/mois`)
-            )
-          ),
-          h('div', { class: 'row-right' },
-            h('span', { class: 'row-val num' }, E0.format(b.amt)),
-            h('button', { class: 'btn btn-danger btn-sm', style: 'padding: 5px 8px;', onclick: () => {
-              B.annualBills = B.annualBills.filter(x => x.id !== b.id);
-              save();
-              toast('Charge annuelle supprimée');
-              render();
-            } }, getIcon('trash', 14))
-          )
-        );
-      })
-    )
-  );
-
-  if (!bills.length) {
-    card.append(
-      h('div', { class: 'empty-state', style: 'padding: 20px;' },
-        h('span', null, 'Aucune facture annuelle renseignée (ex: Taxe foncière 1 200 € en octobre, Assurance auto 600 € en mai).')
-      )
-    );
-  }
-
-  return card;
-}
-
-function openAddAnnualBillModal(B) {
+function openAddAnnualBillModal(B, bill) {
   const root = $('#modal-root');
   const close = () => { root.innerHTML = ''; };
 
-  const nameIn = h('input', { type: 'text', placeholder: 'ex. Taxe foncière ou Assurance auto' });
-  const amtIn = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'ex. 1200' });
+  const nameIn = h('input', { type: 'text', placeholder: 'ex. Taxe foncière ou Assurance auto', value: bill ? bill.name : '' });
+  const amtIn = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'ex. 1200', value: bill ? String(bill.amt).replace('.', ',') : '' });
   const monthSel = h('select', null, ...MONTH_NAMES.map((m, idx) => h('option', { value: idx }, m)));
+  if (bill) monthSel.value = String(bill.dueMonth || 0);
 
   const modal = h('div', { class: 'modal-overlay', onclick: (e) => { if (e.target === modal) close(); } },
     h('div', { class: 'modal-sheet', style: 'max-width: 480px;' },
       h('div', { class: 'modal-header' },
-        h('div', { class: 'modal-title' }, 'Ajouter une facture / dépense annuelle'),
+        h('div', { class: 'modal-title' }, bill ? 'Modifier la dépense' : 'Ajouter une grosse dépense'),
         h('button', { class: 'btn-icon-only', onclick: close }, getIcon('x', 16))
       ),
       h('div', { class: 'modal-body form-grid' },
@@ -5289,15 +5187,17 @@ function openAddAnnualBillModal(B) {
         h('div', { class: 'form-group' }, h('label', { class: 'form-label' }, 'Mois de prélèvement'), monthSel)
       ),
       h('div', { class: 'modal-footer' },
+        bill ? h('button', { class: 'n-del', style: 'margin-right: auto;', onclick: () => { B.annualBills = B.annualBills.filter(x => x !== bill); save(); close(); toast(`« ${bill.name} » supprimée`); render(); } }, getIcon('trash', 14), 'Supprimer') : null,
         h('button', { class: 'btn btn-secondary', onclick: close }, 'Annuler'),
         h('button', { class: 'btn btn-primary', onclick: () => {
           const nm = nameIn.value.trim(), a = pf(amtIn.value);
           if (!nm || !(a > 0)) { amtIn.focus(); return; }
           B.annualBills = B.annualBills || [];
-          B.annualBills.push({ id: uid(), name: nm, amt: a, dueMonth: parseInt(monthSel.value, 10) });
+          if (bill) Object.assign(bill, { name: nm, amt: a, dueMonth: parseInt(monthSel.value, 10) });
+          else B.annualBills.push({ id: uid(), name: nm, amt: a, dueMonth: parseInt(monthSel.value, 10) });
           save();
           close();
-          toast(`Facture « ${nm} » enregistrée`);
+          toast(`« ${nm} » enregistrée`);
           render();
         } }, 'Enregistrer')
       )
@@ -6595,7 +6495,7 @@ const wzChips = (items) => h('div', { class: 'wz-chips' }, ...items.map(([t, on,
 const wzBig = (k, v, tone, s) => h('div', { class: 'wz-big ' + (tone || '') }, k ? h('div', { class: 'k' }, k) : null, h('div', { class: 'v' }, v), s ? h('div', { class: 's' }, s) : null);
 const wzRow = (k, v, col) => h('div', { class: 'wz-kv' }, h('span', null, k), h('strong', { style: col ? `color: ${col};` : null }, v));
 const wzKind = l => l.m ? (l.kind === 'ETF' ? 'ETF' : l.kind === 'Crypto' ? 'CRY' : l.kind === 'Fonds' ? 'FDS' : 'ACT') : null;
-const wzCapBase = () => { const B = getBudget(); return B.rev - allBudgetSpend(B); };
+const wzCapBase = () => { const B = getBudget(); return B.rev - allBudgetSpend(B) - annMonthly(B); };
 const wzCap = () => wzCapBase() - provMonthly();
 const wzLoanMonthly = () => [...propertyLines().map(x => x.l.loan).filter(Boolean), ...loansList()]
   .filter(L => L.amt > 0).map(L => loanCalc(L)).filter(c => c.crd > 0).reduce((t, c) => t + c.tot, 0);
@@ -7643,10 +7543,9 @@ const WZ_STEPS = {
   },
 
   'c-sum': () => {
-    const B = getBudget(), spend = allBudgetSpend(B), prov = provMonthly(), free = B.rev - spend - prov;
-    const ann = (B.annualBills || []).reduce((t, b) => t + (b.amt || 0), 0) / 12;
+    const B = getBudget(), spend = allBudgetSpend(B), prov = provMonthly(), ann = annMonthly(B), free = B.rev - spend - prov - ann;
     const sc = sums(S.envs);
-    const out = spend + prov;
+    const out = spend + prov + ann;
     return {
       center: true,
       kicker: 'Deuxième étape franchie',
@@ -7657,7 +7556,7 @@ const WZ_STEPS = {
           h('div', { class: 'wz-stack' }, h('i', { style: `flex: ${Math.max(0, Math.min(out, B.rev))}; background: var(--ch2);` }), h('i', { style: `flex: ${Math.max(0, free)}; background: var(--up);` })),
           h('div', { class: 'wz-legend' }, h('span', null, h('b', { style: 'background: var(--ch2);' }), `Dépenses ${E0.format(out)}`), h('span', null, h('b', { style: 'background: var(--up);' }), `Épargne possible ${E0.format(Math.max(0, free))}`))) : null,
         free < 0 && B.rev > 0 ? wzNote('Vos dépenses dépassent vos revenus : vérifiez les montants avant de prévoir des investissements.', 'warn') : null,
-        ann > 0 && free > 0 ? wzP(`Dont ${E0.format(ann)} à garder pour vos dépenses annuelles.`, 'wz-muted') : null,
+        ann > 0 ? wzP(`Dépenses comprises : ${E0.format(ann)} par mois mis de côté pour vos grosses dépenses de l’année.`, 'wz-muted') : null,
         sc.f > 0 || sc.t > 0 ? wzMore('Et vos placements ?',
           wzRow('Frais estimés', `${E0.format(sc.f)} par an`),
           wzRow('Impôt si vous vendiez tout', E0.format(sc.t)),
@@ -8685,7 +8584,7 @@ function buildAIPromptFull(question, anon) {
   if (B.rev > 0) {
     P(`- Revenus nets : ${f(B.rev)} par mois`);
     Object.values(B.groups).forEach(g => { const t = totalGroupSpend(g); if (t > 0) P(`- ${g.name} : ${f(t)} (${(g.items || []).filter(it => it.amt > 0).map(it => `${it.name} ${f(it.amt)}`).join(', ')})`); });
-    P(`- Total des dépenses : ${f(K.spend)} · mises de côté programmées : ${f(K.prov)} · épargne possible : ${f(K.cap)} par mois`);
+    P(`- Total des dépenses du mois : ${f(K.spend)} · grosses dépenses de l’année lissées : ${f(K.ann)} par mois · mises de côté programmées : ${f(K.prov)} · épargne possible : ${f(K.cap)} par mois`);
     if (open.length) P(`- Épargne vraiment libre, une fois financés les projets en cours (${f(goalMonthly)} par mois) : ${f(K.cap - goalMonthly)} par mois`);
   } else { P('- Budget non renseigné.'); unknown.push('mon budget (revenus et dépenses)'); }
   if ((B.annualBills || []).length) P(`- Grosses dépenses annuelles : ${B.annualBills.map(b => `${b.name} ${f(b.amt)} en ${MONTHS_L[b.dueMonth || 0]}`).join(', ')}`);
@@ -8924,7 +8823,8 @@ function keyFigures() {
   const a = agg(allLines()), sm = sums(S.envs), debt = debtTotal(), net = a.v - sm.t - debt;
   const B = getBudget(), spend = allBudgetSpend(B), prov = provMonthly();
   const r30 = histAt(Date.now() - 30 * 864e5) || (S.hist || [])[0], r365 = histAt(Date.now() - 365 * 864e5) || (S.hist || [])[0];
-  return { a, sm, debt, net, B, spend, prov, cap: B.rev - spend - prov,
+  const ann = annMonthly(B);
+  return { a, sm, debt, net, B, spend, prov, ann, cap: B.rev - spend - prov - ann,
     d30: r30 && r30.d !== new Date().toISOString().slice(0, 10) ? net - r30.v : null, d365: r365 && (S.hist || []).length > 20 ? net - r365.v : null };
 }
 function passiveData() {
@@ -9081,7 +8981,9 @@ function passiveBarsH(P) {
 function budgetSankey(B, K) {
   const T = (S.st || {})[nowYear()], prov = provMonthly();
   const groups = Object.values(B.groups).map(g => ({ name: g.name, amt: totalGroupSpend(g), col: g.color, items: (g.items || []).map(it => ({ name: it.name, amt: it.amt || 0 })) }));
-  if (prov > 0) groups.push({ name: 'Provisions', amt: prov, col: 'var(--c3)', items: T ? T.p.map(p => ({ name: p.name, amt: p.amt })) : [] });
+  const ann = annMonthly(B);
+  if (ann > 0) groups.push({ name: 'Grosses dépenses', amt: ann, col: 'var(--c4)', items: (B.annualBills || []).map(b => ({ name: b.name, amt: b.amt / 12 })) });
+  if (prov > 0) groups.push({ name: 'Mises de côté', amt: prov, col: 'var(--c3)', items: T ? T.p.map(p => ({ name: p.name, amt: p.amt })) : [] });
   return sankey({ rev: B.rev, groups, free: Math.max(0, K.cap) });
 }
 
@@ -9359,8 +9261,8 @@ function vCosts() {
   if (B.rev > 0) box.append(h('div', { class: 'n-card' },
     nKick('Chaque mois, il vous reste', K.cap >= 0 ? 'var(--up)' : 'var(--down)'), h('div', { class: 'n-big num', style: `font-size: 34px; color: ${K.cap >= 0 ? 'var(--up)' : 'var(--down)'};` }, nE(K.cap)),
     nSub(`sur ${nE(B.rev)} de revenus nets par mois`),
-    h('div', { class: 'n-bar2' }, ...[[K.spend, 'var(--ch2)'], [K.prov, 'var(--warn)'], [Math.max(0, K.cap), 'var(--up)']].filter(x => x[0] > 0).map(([v, c]) => h('i', { style: `flex: ${v}; background: ${c};` }))),
-    h('div', { class: 'n-lg' }, h('span', null, h('i', { style: 'background: var(--ch2);' }), `Dépenses ${nE(K.spend)}`), K.prov > 0 ? h('span', null, h('i', { style: 'background: var(--warn);' }), `Mis de côté ${nE(K.prov)}`) : null, h('span', null, h('i', { style: 'background: var(--up);' }), `Épargne possible ${nE(Math.max(0, K.cap))}`)),
+    h('div', { class: 'n-bar2' }, ...[[K.spend, 'var(--ch2)'], [K.ann, 'var(--c4)'], [K.prov, 'var(--warn)'], [Math.max(0, K.cap), 'var(--up)']].filter(x => x[0] > 0).map(([v, c]) => h('i', { style: `flex: ${v}; background: ${c};` }))),
+    h('div', { class: 'n-lg' }, h('span', null, h('i', { style: 'background: var(--ch2);' }), `Dépenses ${nE(K.spend)}`), K.ann > 0 ? h('span', null, h('i', { style: 'background: var(--c4);' }), `Grosses dépenses ${nE(K.ann)}`) : null, K.prov > 0 ? h('span', null, h('i', { style: 'background: var(--warn);' }), `Mis de côté ${nE(K.prov)}`) : null, h('span', null, h('i', { style: 'background: var(--up);' }), `Épargne possible ${nE(Math.max(0, K.cap))}`)),
     h('div', { class: 'n-sankey', style: 'margin-top: 10px;' }, budgetSankey(B, K)), nMore(sheetBudget)));
   else box.append(nTight(nRow({ t: 'Renseignez votre budget', s: 'Revenus et dépenses du mois, en 2 minutes.', onclick: () => go('#/u'), vs: h('span', { class: 'n-pill' }, 'Commencer') })));
   if (L.items.length) {
@@ -9654,7 +9556,7 @@ window.addEventListener('hashchange', () => {
 });
 
 /* ==================== CONFIANCE ET CONFORT (v63) ==================== */
-const APP_VERSION = 70;
+const APP_VERSION = 71;
 
 // --- Mode discret : masque tous les montants en euros affichés (l'appli et ses fenêtres), sans toucher aux données
 const MASK_RE = /(?:[−+–-]\s?)?\d[\d   .,]*\s?(?:k€|€)/g;
