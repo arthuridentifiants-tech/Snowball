@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Version 69 — écrans « Tout le détail » harmonisés
+- **Même style que les 5 onglets** sur les écrans de détail (budget, frais et impôts, crédits, plan complet, page d'un compte, d'un titre, d'un projet, d'une classe) : cartes arrondies sans ombre, titres de section avec la pastille, grands chiffres dans la police des titres, pastilles discrètes, bouton retour « ‹ … ».
+- **Nouveaux titres** : « Votre budget du mois », « Grosses dépenses de l'année », « Dépenses par catégorie », « Frais et impôts par compte », « Effet des frais dans le temps », « Vos crédits », « Plan 2026 », « Gérer le plan », « Mises de côté », « Ce que contient ce compte », « Frais et impôts », « Ajouter une ligne ».
+- **Vocabulaire** : « compte » au lieu d'« enveloppe », « ligne » au lieu de « position », « Mon plan » au lieu de « Stratégie », « Mes projets » au lieu d'« Objectifs » (retour).
+- **Plan complet** : le calendrier mois par mois s'affiche aussi pour l'année en cours ; abréviations de mois lisibles ; vraies icônes à la place de « PRV », « DCA », « ANN » ; « Valider » au lieu d'« Exécuter l'ordre ».
+- **Page d'un compte** : « Supprimer ce compte » en simple lien rouge tout en bas.
+- Tests : parcours-accueil 171/171 · snowball 107/107.
+
 ## Version 68 — défauts corrigés
 - **Plus d'ancien tableau de bord** : un lien vers un élément qui n'existe plus (compte supprimé, adresse inconnue) ramène à l'Accueil, au lieu d'afficher l'écran de la v17.
 - **Identifiants ajoutés au démarrage** aux comptes et lignes qui n'en ont pas (anciennes sauvegardes, fichiers importés) : la page d'un titre s'ouvre toujours.
