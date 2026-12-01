@@ -224,7 +224,7 @@ Conseils :
 
 ## 10. Points ouverts
 
-- **Proposition « vision »** (décembre 2026, en attente de l'avis de la personne) : `vision.html` = `index.html` + `prototype/vision/vision.css` + `vision-layer.js` (remplace `render()` pour `#/`, `#/demain`, `#/moi` ; les autres adresses affichent les écrans classiques). Reconstruire avec `python3 tools/build-vision.py`. Pas publiée sur `snowball-app` sans accord explicite.
+- **Proposition « vision » v2** (décembre 2026, en attente de l'avis de la personne ; la v1 « fond nuit » a été jugée ratée) : `vision.html` = `index.html` + `prototype/vision/vision.css` + `vision-layer.js` (remplace `render()` et `updateNav()` pour `#/` À décider, `#/patrimoine` Ce que j'ai, `#/mois` Chaque mois ; les autres adresses affichent les écrans classiques). Publiée sur `snowball-app/vision.html` avec l'accord de la personne ; à retirer sur simple demande. Reconstruire avec `python3 tools/build-vision.py`. Pas publiée sur `snowball-app` sans accord explicite.
 
 - **Polices (décembre 2026)** : proposition « Inter partout » (logo inchangé) présentée avec comparaison ; la personne préfère garder Fraunces + Plus Jakarta Sans pour le moment. Deuxième choix possible : Manrope.
 

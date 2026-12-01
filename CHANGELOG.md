@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## Proposition « vision » v2 (à part, l'appli n'est pas modifiée)
+- La v1 (fond nuit) est remplacée : on garde le visuel de l'appli, mais l'organisation change complètement. 3 onglets au lieu de 5 :
+  - **À décider** : le patrimoine, la seule chose à valider ce mois-ci, puis des **décisions classées par euros en jeu**, chacune expliquée et avec son bouton (épargne de précaution, argent du mois sans destination, argent qui dort, compte trop cher, PEA plutôt que compte-titres, projets qui ne tiennent pas, répartition visée, sauvegarde) ;
+  - **Ce que j'ai** : le patrimoine **rangé par disponibilité** (tout de suite, en quelques jours, bloqué, long à vendre), ce que vous devez, et à quoi il servira (projets) ;
+  - **Chaque mois** : budget, plan et « à faire » réunis en **un seul trajet** : ce qui rentre → ce qui sort → il reste à placer → où ça va (achats, mises de côté, et ce qui n'a **pas de destination**).
+- Les écrans de détail restent ceux de l'appli.
+
 ## Proposition « vision » (à part, l'appli n'est pas modifiée)
 - Nouvelle page **`vision.html`** (dans le dépôt Snowball seulement, pas sur le site) : une autre façon de présenter snowball, construite par-dessus les mêmes données, les mêmes calculs et le même questionnaire d'accueil (inchangé). Fond nuit, une idée par écran, 3 écrans au lieu de 5 onglets :
   - **Aujourd'hui** : la boule de neige au centre (sa taille suit le patrimoine), « elle grossit de X € par mois », la seule chose à faire maintenant, « Vous pourriez vivre X ans sans revenus », grossir contre fondre chaque mois, les projets en jalons ;

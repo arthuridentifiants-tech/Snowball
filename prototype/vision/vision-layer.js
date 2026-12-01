@@ -1,171 +1,170 @@
-/* snowball · vision — couche d'affichage alternative (proposition).
-   Mêmes données, mêmes calculs, même questionnaire d'accueil que l'appli classique :
-   seule la façon de montrer change. 3 écrans : Aujourd'hui · Demain · Moi. */
+/* snowball · vision v2 — même visuel que l'appli, autre organisation (proposition, décembre 2026).
+   Partis pris :
+   1. L'accueil ne montre pas des chiffres mais des DÉCISIONS, classées par euros en jeu, chacune avec son bouton.
+   2. Le patrimoine est rangé par DISPONIBILITÉ (tout de suite, en quelques jours, bloqué, immobilier), pas par type de compte.
+   3. Budget, plan et « à faire » ne font qu'un : le trajet de l'argent du mois, jusqu'à l'euro qui n'a pas de destination.
+   Mêmes données, mêmes calculs, même questionnaire d'accueil (inchangé). */
 (() => {
   const classicRender = render;
-  const VROUTES = ['', 'demain', 'moi'];
-  const ICON = () => (document.querySelector('link[rel="apple-touch-icon"]') || {}).href || '';
-  const r0 = v => Math.round(v);
+  const VR = ['', 'patrimoine', 'mois'];
+  const R = 0.04, Y20 = 20;
+  const fvGap = (m, r1, r2, y) => fvCalc(0, m, r1, y) - fvCalc(0, m, r2, y);
+  const pill = (label, fn, cc) => h('button', { class: 'n-pill', style: `--cc: ${cc || 'var(--ch4)'}; --cl: ${cc ? 'color-mix(in srgb, ' + cc + ' 14%, transparent)' : 'var(--ch4-l)'};`, onclick: ev => { ev.stopPropagation(); fn(); } }, label);
 
-  // --- Les chiffres de cette vision ---
-  function vFigures() {
-    const K = keyFigures(), B = K.B;
-    const finEnvs = S.envs.filter(e => TYPES[e.type].c !== 'Immobilier');
-    const fin = agg(finEnvs.flatMap(e => e.lines)).v;
-    const cash = S.envs.filter(e => TYPES[e.type].nc).reduce((t, e) => t + agg(e.lines).v, 0);
-    const liv = cash > 0 ? S.envs.filter(e => TYPES[e.type].nc).reduce((t, e) => t + agg(e.lines).v * livretRate(e), 0) / cash / 100 : 0.017;
-    const inv = Math.max(0, fin - cash);
-    const save_ = Math.max(0, K.cap) + K.prov;                        // ce que vous mettez de côté chaque mois
-    const ret = (inv * 0.04 + cash * liv) / 12;                        // ce que l'argent rapporte (hypothèse 4 % sur les placements)
-    const fees = K.sm.f / 12;                                          // frais
-    const inflL = cash * Math.max(0, infl() / 100 - liv) / 12;         // ce que l'inflation grignote sur les livrets
-    const loanL = [...propertyLines().map(x => x.l.loan).filter(L => L && L.amt > 0 && !L.partial), ...loansList().filter(L => L.amt > 0 && !L.partial)];
-    const interest = loanL.reduce((t, L) => { const c = loanCalc(L); return t + (c.crd > 0 ? c.crd * (L.rate || 0) / 1200 : 0); }, 0);  // intérêts du mois en cours
-    const grow = save_ + ret, melt = fees + inflL + interest;
-    const monthsSpend = (K.spend + K.ann) > 0 ? fin / (K.spend + K.ann) : null;
-    return { K, B, fin, cash, inv, save_, ret, fees, inflL, interest, grow, melt, vel: grow - melt, monthsSpend };
+  // ---------- Les décisions, classées par euros en jeu ----------
+  function decisions() {
+    const K = keyFigures(), Y = nowYear(), M = nowMonth(), T = getStrategy(Y), out = [];
+    const nc = S.envs.filter(e => TYPES[e.type].nc), cash = nc.reduce((t, e) => t + agg(e.lines).v, 0);
+    const liv = cash > 0 ? nc.reduce((t, e) => t + agg(e.lines).v * livretRate(e), 0) / cash / 100 : LIVRET_RATE / 100;
+    const monthOut = K.spend + K.ann;
+    const buysM = T.b.filter(b => b.m === M).reduce((t, b) => t + b.amt, 0);
+
+    // Précaution d'abord : sans elle, rien d'autre ne compte
+    if (monthOut > 0 && cash < 3 * monthOut) out.push({ rank: 1e12, ic: 'shield', col: 'var(--down)',
+      t: 'Constituez d’abord votre épargne de précaution',
+      s: `Vos livrets couvrent ${fr1(cash / monthOut)} mois de dépenses. Visez 6 mois, soit ${nE(6 * monthOut)}, avant d’investir davantage.`,
+      gain: `${nE(Math.max(0, 6 * monthOut - cash))} à réunir`, acts: [['Programmer une mise de côté', () => openAddProvModal(Y)]] });
+
+    // L'argent du mois qui n'a pas de destination
+    const free = K.cap - buysM;
+    if (K.B.rev > 0 && free > 50) { const g = fvGap(free, R, liv, Y20); out.push({ rank: g, ic: 'wallet', col: 'var(--ch4)',
+      t: `${nE(free)} par mois n’ont pas de destination`,
+      s: `C’est ce qui reste chaque mois une fois vos dépenses et vos achats programmés payés. Sur un livret il rapporte ${fr1(liv * 100)} % ; investi, plutôt 4 %.`,
+      gain: `≈ ${sE(g)} dans 20 ans`, acts: [['Planifier un achat', () => openAddBuyModal(Y)], ['Mettre de côté', () => openAddProvModal(Y)]] }); }
+
+    // L'argent qui dort au-delà de 6 mois de précaution
+    const idle = monthOut > 0 ? cash - 6 * monthOut : 0;
+    if (idle > 500) { const g = idle * (Math.pow(1 + R, Y20) - Math.pow(1 + liv, Y20)); out.push({ rank: g, ic: 'clock', col: 'var(--warn)',
+      t: `${nE(idle)} dorment sur vos livrets`,
+      s: `Au-delà de 6 mois de dépenses (${nE(6 * monthOut)}), cet argent perd du terrain face à l’inflation. Investissez-le petit à petit.`,
+      gain: `≈ ${sE(g)} dans 20 ans`, acts: [['Planifier un achat', () => openAddBuyModal(Y)]] }); }
+
+    // Les comptes trop chers
+    S.envs.forEach(e => { const v = agg(e.lines).v, pc = v > 0 ? fees(e) / v : 0; if (v > 1000 && pc > 0.004) { const g = v * (Math.pow(1 + R - 0.002, Y20) - Math.pow(1 + R - pc, Y20)); out.push({ rank: g, ic: 'percent', col: 'var(--ch2)',
+      t: `${e.name} vous coûte ${fr1(pc * 100)} % par an`,
+      s: `Soit ${nE(fees(e))} cette année. Des supports à 0,2 % (ETF) feraient le même travail pour beaucoup moins.`,
+      gain: `≈ ${sE(g)} dans 20 ans`, acts: [['Voir ce compte', () => go('#/e/' + e.id)]] }); } });
+
+    // Le bon compte pour les achats : PEA plutôt que compte-titres
+    const pea = S.envs.find(e => e.type === 'pea'), cto = S.envs.filter(e => e.type === 'cto');
+    const ctoM = T.b.filter(b => cto.some(c => c.id === b.env)).reduce((t, b) => t + b.amt, 0) / 12;
+    if (pea && ctoM > 20) { const gains = fvCalc(0, ctoM, R, Y20) - ctoM * 12 * Y20, g = gains * (0.314 - 0.186); out.push({ rank: g, ic: 'briefcase', col: 'var(--ch1)',
+      t: 'Faites vos achats d’actions européennes dans le PEA',
+      s: `${nE(ctoM)} par mois partent sur le compte-titres, imposé à 31,4 % ; dans le PEA, après 5 ans, ce serait 18,6 %.`,
+      gain: `≈ ${sE(g)} d’impôts en moins`, acts: [['Voir mon plan', () => go('#/s/d')]] }); }
+
+    // Les projets : tiennent-ils ?
+    const X = goalCalc(), open = gl().filter(g => !isGoalDone(g, X[g.id] || { funded: 0 }));
+    const need = open.reduce((t, g) => t + goalEffort(g, X[g.id] || { funded: 0 }).effort, 0);
+    if (open.length && need > Math.max(0, K.cap) + 1) out.push({ rank: (need - K.cap) * 12 * 5, ic: 'target', col: 'var(--ch3)',
+      t: `Il manque ${nE(need - Math.max(0, K.cap))} par mois pour tenir vos projets`,
+      s: `Ils demandent ${nE(need)} par mois, il vous reste ${nE(Math.max(0, K.cap))}. Repoussez une date, réduisez un montant ou dépensez moins.`,
+      gain: `${open.length} projet${open.length > 1 ? 's' : ''} concerné${open.length > 1 ? 's' : ''}`, acts: [['Voir mes projets', () => go('#/g')]] });
+
+    // La répartition visée
+    const Tg = S.target || {}, tot = agg(allLines()).v;
+    if (tot > 0 && CLASSES.some(c => Tg[c] != null)) { const gaps = CLASSES.map(c => ({ c, gap: (Tg[c] || 0) / 100 * tot - agg(classEnvs(c).flatMap(e => e.lines)).v })).sort((a, b) => b.gap - a.gap);
+      if (gaps[0].gap > 1000) out.push({ rank: gaps[0].gap * 0.05, ic: 'pie-chart', col: 'var(--ch1)',
+        t: `Orientez vos prochains achats vers : ${gaps[0].c}`,
+        s: `Il manque ${nE(gaps[0].gap)} pour atteindre la répartition que vous visez, sans rien vendre.`,
+        gain: `écart de ${nE(gaps[0].gap)}`, acts: [['Voir ma répartition', () => go('#/a/t')]] }); }
+
+    // La sauvegarde
+    const bk = backupDue(); if (bk) out.push({ rank: 1, ic: 'download', col: 'var(--muted)', t: 'Sauvegardez vos données', s: bk + '. Si Safari efface ses données, la sauvegarde permet de tout retrouver.', gain: '1 minute', acts: [['Sauvegarder', () => { exportData(); setTimeout(render, 300); }]] });
+    return out.sort((a, b) => b.rank - a.rank);
   }
-  const yrsMonths = m => { const y = Math.floor(m / 12), mo = Math.round(m % 12); return [y ? `${y} an${y > 1 ? 's' : ''}` : '', mo ? `${mo} mois` : ''].filter(Boolean).join(' et ') || 'moins d’un mois'; };
 
-  // --- La boule de neige : sa taille suit le patrimoine net ---
-  function orb(net) {
-    const r = Math.max(46, Math.min(92, 46 + 18 * Math.log10(Math.max(1, net) / 5000 + 1)));
-    const flakes = [...Array(14)].map((_, i) => `<circle class="flake" cx="${(i * 37) % 340 + 10}" cy="0" r="${1 + (i % 3) * .6}" fill="#fff" opacity=".7" style="animation-delay:-${(i * .53).toFixed(2)}s"/>`).join('');
-    return svgEl(`<svg class="vz-orb" viewBox="0 0 360 250" aria-hidden="true"><defs>
-      <radialGradient id="vzg" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#3B6BFF" stop-opacity=".45"/><stop offset="1" stop-color="#3B6BFF" stop-opacity="0"/></radialGradient>
-      <radialGradient id="vzb" cx=".34" cy=".3" r=".85"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#EEF3FF"/><stop offset=".8" stop-color="#C3D3FF"/><stop offset="1" stop-color="#8FA9F0"/></radialGradient>
-      <filter id="vzs"><feGaussianBlur stdDeviation="6"/></filter></defs>
-      <circle cx="180" cy="128" r="${r * 1.7}" fill="url(#vzg)"/>${flakes}
-      <ellipse cx="184" cy="${128 + r * 1.02}" rx="${r * .8}" ry="${r * .13}" fill="#000" opacity=".55" filter="url(#vzs)"/>
-      <circle cx="180" cy="128" r="${r}" fill="url(#vzb)"/>
-      <ellipse cx="${180 - r * .34}" cy="${128 - r * .4}" rx="${r * .28}" ry="${r * .16}" transform="rotate(-32 ${180 - r * .34} ${128 - r * .4})" fill="#fff" opacity=".9" filter="url(#vzs)"/></svg>`);
-  }
+  let D_ALL = false;
+  const dCard = d => h('div', { class: 'n-card vd' },
+    h('div', { class: 'vd-h' }, h('span', { class: 'vd-ic', style: `--cc: ${d.col};` }, getIcon(d.ic, 16)), h('b', null, d.t)),
+    h('p', null, d.s),
+    h('div', { class: 'vd-f' }, h('span', { class: 'vd-gain' }, d.gain), h('div', { class: 'vd-acts' }, ...d.acts.map(([l, fn]) => pill(l, fn, 'var(--ch1)')))));
 
-  // --- Écran 1 : Aujourd'hui ---
-  function vNow() {
-    const F = vFigures(), K = F.K, box = h('div', { class: 'vz' });
-    box.append(top());
-    if (!S.envs.length) { box.append(h('div', { class: 'vz-card', style: 'text-align:center' }, h('div', { class: 'vz-free' }, 'Votre snowball vous attend'), h('p', { class: 'vz-sub' }, 'Quelques questions et elle prend forme.'), h('button', { class: 'vz-btn', onclick: () => openWizard() }, 'Commencer'))); return box; }
-    box.append(h('div', { class: 'vz-hero' }, orb(K.net),
-      h('div', { class: 'vz-k' }, 'Votre snowball'), h('div', { class: 'vz-big num' }, nE(K.net)),
-      h('div', { class: 'vz-vel' + (F.vel < 0 ? ' neg' : '') }, (F.vel >= 0 ? '▲ elle grossit de ' : '▼ elle fond de ') + nE(Math.abs(F.vel)) + ' par mois'),
-      K.d365 != null ? h('div', { class: 'vz-sub' }, `${sE(K.d365)} en un an`) : null));
-
-    // Une seule chose à faire
+  // ---------- Écran 1 : À décider ----------
+  function vDecide() {
+    const K = keyFigures(), box = h('div', { class: 'n-view' });
+    if (!S.envs.length) { box.append(nCard(h('div', { class: 'n-h1' }, sbT('Votre snowball vous attend')), h('p', { class: 'n-sub' }, 'Quelques questions et snowball vous dit quoi faire de votre argent.'), h('button', { class: 'n-detail-btn', onclick: () => openWizard() }, 'Commencer'))); return box; }
+    box.append(h('div', { class: 'n-card n-hero' }, nKick(sbT('Votre snowball'), 'var(--ch1)'), h('div', { class: 'n-big num' }, nE(K.net)),
+      K.d365 != null ? h('div', { class: 'n-hero-d' }, h('div', null, nPos(K.d365), ' sur 12 mois'), K.d30 != null ? h('div', null, nPos(K.d30), ' sur 30 jours') : null) : null));
+    // la chose à valider ce mois-ci, s'il y en a une
     const todo = monthPlan().filter(x => !x.done);
-    const t = todo[0];
-    box.append(h('div', { class: 'vz-card' }, h('div', { class: 'vz-h' }, 'À faire maintenant', todo.length > 1 ? h('b', null, `puis ${todo.length - 1} autre${todo.length > 2 ? 's' : ''}`) : null),
-      t ? h('div', { class: 'vz-do' }, t.logo ? lineLogo(t.logo, 44) : h('span', { class: 'vz-ico' }, getIcon('wallet', 18)), h('div', { class: 'vz-do-t' }, h('b', null, t.t), h('span', null, t.s)), t.fn ? h('button', { class: 'vz-btn', onclick: t.fn }, t.btn || 'Valider') : null)
-        : h('div', { class: 'vz-ok' }, getIcon('check', 18), 'Tout est fait ce mois-ci')));
-
-    // Liberté : combien de temps sans revenus
-    if (F.monthsSpend != null) box.append(h('div', { class: 'vz-card' }, h('div', { class: 'vz-h' }, 'Votre liberté'),
-      h('div', { class: 'vz-free' }, 'Vous pourriez vivre ', h('em', null, yrsMonths(F.monthsSpend)), ' sans revenus',
-        h('small', null, `Avec vos ${nE(F.fin)} de placements, au rythme de vos dépenses (${nE(K.spend + K.ann)} par mois). L’immobilier n’est pas compté.`))));
-
-    // Grossir / fondre
-    const li = (k, v) => h('li', null, h('span', null, k), h('span', null, nE(v)));
-    box.append(h('div', { class: 'vz-card' }, h('div', { class: 'vz-h' }, 'Chaque mois', h('b', null, 'grossir ou fondre')),
-      h('div', { class: 'vz-bal' },
-        h('div', { class: 'g' }, h('b', null, '+ ' + nE(F.grow)), h('span', null, 'la font grossir'), h('ul', null, li('Votre épargne', F.save_), li('Ce que l’argent rapporte', F.ret))),
-        h('div', { class: 'f' }, h('b', null, '− ' + nE(F.melt)), h('span', null, 'la font fondre'), h('ul', null, li('Frais', F.fees), F.inflL > 0.5 ? li('Inflation sur les livrets', F.inflL) : null, F.interest > 0.5 ? li('Intérêts de crédit', F.interest) : null))),
-      h('div', { class: 'vz-net' }, 'Pour 1 € qui fait fondre votre snowball, ', h('b', null, F.melt > 0 ? (F.grow / F.melt).toFixed(1).replace('.', ',') + ' €' : 'plusieurs euros'), ' la font grossir.')));
-
-    // Projets : des jalons
-    const G = gl(), X = goalCalc();
-    if (G.length) box.append(h('div', { class: 'vz-card' }, h('div', { class: 'vz-h' }, 'Vos jalons', h('b', null, `${G.filter(g => isGoalDone(g, X[g.id] || { funded: 0 })).length} / ${G.length} atteints`)),
-      h('div', { class: 'vz-ms' }, ...G.slice().sort((a, b) => a.date.localeCompare(b.date)).map(g => {
-        const x = X[g.id] || { funded: 0 }, p = Math.min(1, x.funded / Math.max(1, g.target)), done = isGoalDone(g, x);
-        const ring = svgEl(`<svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${done ? '#4ADE9B' : '#9CC2FF'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(113.1 * p).toFixed(1)} 113.1" transform="rotate(-90 22 22)"/><text x="22" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${Math.round(p * 100)}%</text></svg>`);
-        return h('button', { class: 'vz-m', onclick: () => go('#/g/' + g.id) }, ring, h('b', null, g.name), h('span', null, done ? 'atteint' : fmtGoalDate(new Date(g.date))));
-      }))));
+    if (todo.length) { const t = todo[0]; box.append(nWh('À valider', 'var(--ch4)', todo.length > 1 ? `${todo.length} ce mois-ci ›` : null, () => go('#/mois')),
+      nTight(h('div', { class: 'n-todo' }, t.logo ? h('span', { class: 'n-todo-lg' }, lineLogo(t.logo, 36)) : h('span', { class: 'n-ck' }), h('div', { class: 'n-tt' }, h('b', null, t.t), h('span', null, t.s)), t.fn ? pill(t.btn || 'Valider', t.fn) : null))); }
+    const ds = decisions();
+    box.append(nWh('À décider', 'var(--ch1)', ds.length ? 'classé par euros en jeu' : null));
+    if (!ds.length) box.append(nTight(nRow({ t: 'Rien d’important à décider', s: 'Votre argent est bien rangé. Revenez le mois prochain.', lead: h('span', { class: 'n-ck', style: '--cc: var(--up);' }, '✓') })));
+    (D_ALL ? ds : ds.slice(0, 3)).forEach(d => box.append(dCard(d)));
+    if (ds.length > 3) box.append(h('button', { class: 'n-more n-unfold', 'aria-expanded': String(D_ALL), onclick: () => { D_ALL = !D_ALL; render(); } }, D_ALL ? 'Réduire' : `Voir les ${ds.length - 3} autres décisions`, getIcon('chevron-right', 14)));
     return box;
   }
 
-  // --- Écran 2 : Demain ---
-  let YRS = 10, PMT = null;
-  function vTomorrow() {
-    const F = vFigures(), K = F.K, box = h('div', { class: 'vz' });
-    if (PMT == null) PMT = Math.round(F.save_ / 50) * 50;
-    box.append(top());
-    const big = h('div', { class: 'vz-big num' }), sub = h('div', { class: 'vz-sub' }), chart = h('div'), split = h('div', { class: 'vz-split' }), leg = h('div', { class: 'vz-leg' }), goals = h('div');
-    const yL = h('b'), mL = h('b');
-    const ys = h('input', { type: 'range', min: 1, max: 30, value: YRS }), ms = h('input', { type: 'range', min: 0, max: Math.max(2000, Math.ceil(F.save_ / 500) * 500 + 500), step: 50, value: PMT });
-    const draw = () => {
-      YRS = +ys.value; PMT = +ms.value;
-      const pv = Math.max(0, K.net), fv = fvCalc(pv, PMT, 0.04, YRS), paid = PMT * 12 * YRS, gains = Math.max(0, fv - pv - paid);
-      yL.textContent = `${YRS} an${YRS > 1 ? 's' : ''} · en ${nowYear() + YRS}`; mL.textContent = `${nE(PMT)} par mois`;
-      big.textContent = nE(fv);
-      sub.textContent = `dans ${YRS} an${YRS > 1 ? 's' : ''}, si vous mettez ${nE(PMT)} de côté chaque mois (hypothèse 4 % par an, avant impôts et inflation)`;
-      const tot = pv + paid + gains || 1;
-      split.replaceChildren(...[[pv, '#5B8CFF'], [paid, '#9CC2FF'], [gains, '#4ADE9B']].map(([v, c]) => h('i', { style: `width:${(v / tot * 100).toFixed(1)}%;background:${c}` })));
-      leg.replaceChildren(...[['Aujourd’hui', pv, '#5B8CFF'], ['Vos versements', paid, '#9CC2FF'], ['L’effet boule de neige', gains, '#4ADE9B']].map(([k, v, c]) => h('span', null, h('i', { style: `background:${c}` }), `${k} ${nE(v)}`)));
-      // courbe et jalons des projets
-      const W = 340, H = 200, pts = [...Array(YRS * 12 + 1)].map((_, m) => fvCalc(pv, PMT, 0.04, m / 12)), mx = Math.max(...pts, 1);
-      const X = m => (m / (YRS * 12) * (W - 20) + 10).toFixed(1), Y = v => (H - 20 - v / mx * (H - 40)).toFixed(1);
-      const line = pts.map((v, m) => `${m ? 'L' : 'M'}${X(m)} ${Y(v)}`).join('');
-      const XG = goalCalc(), flags = gl().filter(g => { const n = monthsLeft(new Date(g.date)); return n > 0 && n <= YRS * 12 && !isGoalDone(g, XG[g.id] || { funded: 0 }); }).map(g => { const n = monthsLeft(new Date(g.date)); return `<line x1="${X(n)}" x2="${X(n)}" y1="${Y(pts[n])}" y2="${H - 20}" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 4"/><circle cx="${X(n)}" cy="${Y(pts[n])}" r="5" fill="#FFC27A"/><text x="${X(n)}" y="${+Y(pts[n]) - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#FFC27A">${escH(g.name.slice(0, 14))}</text>`; }).join('');
-      chart.replaceChildren(svgEl(`<svg class="vz-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="vzc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B8CFF" stop-opacity=".45"/><stop offset="1" stop-color="#5B8CFF" stop-opacity="0"/></linearGradient></defs><path d="${line} L${X(YRS * 12)} ${H - 20} L10 ${H - 20}Z" fill="url(#vzc)"/><path d="${line}" fill="none" stroke="#9CC2FF" stroke-width="2.5"/>${flags}<text x="10" y="${H - 4}" font-size="11" fill="#8A95AD">aujourd’hui</text><text x="${W - 10}" y="${H - 4}" text-anchor="end" font-size="11" fill="#8A95AD">${nowYear() + YRS}</text></svg>`));
-      // projets : en bonne voie ?
-      const X2 = goalCalc(), open = gl().filter(g => !isGoalDone(g, X2[g.id] || { funded: 0 }));
-      const need = open.reduce((t, g) => t + goalEffort(g, X2[g.id] || { funded: 0 }).effort, 0);
-      goals.replaceChildren(...open.map(g => { const e = goalEffort(g, X2[g.id] || { funded: 0 }); const ok = PMT >= need; return h('div', { class: 'vz-goal' }, h('b', null, g.name), h('span', null, `${nE(e.effort)} / mois`), h('span', { class: 'vz-pill ' + (ok ? 'ok' : 'ko') }, ok ? 'en bonne voie' : 'à renforcer')); }));
-    };
-    ys.oninput = draw; ms.oninput = draw;
-    box.append(h('div', { class: 'vz-card' }, h('div', { class: 'vz-h' }, 'Demain', h('b', null, 'votre snowball dans le temps')), big, sub, chart,
-      h('div', { class: 'vz-sl' }, h('label', null, 'Horizon', yL), ys), h('div', { class: 'vz-sl' }, h('label', null, 'Chaque mois', mL), ms), split, leg));
-    if (gl().length) box.append(h('div', { class: 'vz-card' }, h('div', { class: 'vz-h' }, 'Vos projets à ce rythme'), goals));
-    draw();
+  // ---------- Écran 2 : Ce que j'ai (rangé par disponibilité) ----------
+  function vHave() {
+    const K = keyFigures(), box = h('div', { class: 'n-view', style: '--cc: var(--ch1); --cl: var(--ch1-l);' }, nHead('Rangé par disponibilité', 'Ce que j’ai'));
+    box.append(nCard(nKick('Patrimoine net'), h('div', { class: 'n-big num' }, nE(K.net)),
+      h('div', { class: 'n-kv' }, h('div', null, h('span', null, 'Ce que vous possédez'), h('b', { class: 'num' }, nE(K.a.v))),
+        K.debt > 0 ? h('div', null, h('span', null, 'Ce que vous devez'), h('b', { class: 'num n-neg' }, '− ' + nE(K.debt))) : null,
+        K.sm.t > 0 ? h('div', null, h('span', null, 'Impôts si vous vendiez'), h('b', { class: 'num n-neg' }, '− ' + nE(K.sm.t))) : null)));
+    const groups = [
+      ['Disponible tout de suite', 'Livrets : pour les imprévus et les projets proches.', e => TYPES[e.type].nc, 'var(--up)'],
+      ['Disponible en quelques jours', 'Placements : un impôt est possible sur les gains si vous vendez.', e => ['pea', 'cto', 'av', 'crypto', 'au'].includes(e.type), 'var(--ch1)'],
+      ['Bloqué', 'Épargne salariale : disponible à l’échéance ou dans certains cas.', e => e.type === 'es', 'var(--warn)'],
+      ['Long à vendre', 'Immobilier et crowdfunding.', e => ['im', 'cf'].includes(e.type), 'var(--ch3)']];
+    groups.forEach(([t, s, f, c]) => { const es = S.envs.filter(f); if (!es.length) return; const tot = es.reduce((x, e) => x + agg(e.lines).v, 0);
+      box.append(nWh(t, c, nE(tot)), nSub(s), nTight(...es.sort((a, b) => agg(b.lines).v - agg(a.lines).v).map(e => { const a = agg(e.lines), g = a.c > 0 && !TYPES[e.type].nc ? a.v - a.c : null;
+        return nRow({ lead: bankLogo(e, 36) || h('span', { class: 'n-acc-i' }, getIcon(TYPES[e.type].icon || 'wallet', 16)), t: e.name, s: [e.bank, `${e.lines.length} ligne${e.lines.length > 1 ? 's' : ''}`].filter(Boolean).join(' · '), v: nE(a.v), vs: g != null ? nPos(g) : null, onclick: () => go('#/e/' + e.id) }); }))); });
+    const L = loansList().filter(x => x.amt > 0), PL = propertyLines().filter(x => x.l.loan && x.l.loan.amt > 0);
+    if (L.length || PL.length) box.append(nWh('Ce que vous devez', 'var(--down)', '− ' + nE(K.debt)), nTight(
+      ...PL.map(({ e, l }) => { const c = loanCalc(l.loan); return nRow({ t: `Crédit · ${l.name}`, s: l.loan.partial ? 'conditions à compléter' : `${nE(c.tot)} par mois · fin ${MONTHS_L[c.endM]} ${c.endY}`, v: '− ' + nE(l.loan.partial ? l.loan.amt : c.crd), vc: 'var(--down)', onclick: () => go('#/e/' + e.id) }); }),
+      ...L.map(x => { const c = loanCalc(x); return nRow({ t: x.name, s: x.partial ? 'conditions à compléter' : `${nE(c.tot)} par mois · fin ${MONTHS_L[c.endM]} ${c.endY}`, v: '− ' + nE(x.partial ? x.amt : c.crd), vc: 'var(--down)', onclick: () => openDebtEditor(x) }); })));
+    const X = goalCalc(), G = gl();
+    if (G.length) box.append(nWh('À quoi il servira', 'var(--ch3)', `${G.filter(g => isGoalDone(g, X[g.id] || { funded: 0 })).length} / ${G.length} atteints`), nTight(...G.slice().sort((a, b) => a.date.localeCompare(b.date)).map(g => { const x = X[g.id] || { funded: 0 }, p = Math.min(1, x.funded / Math.max(1, g.target)), done = isGoalDone(g, x);
+      return nRow({ t: g.name, s: done ? 'atteint' : `${fmtGoalDate(new Date(g.date))} · ${nE(goalEffort(g, x).effort)} par mois`, vs: h('span', { class: 'vd-bar' }, h('i', { style: `width:${(p * 100).toFixed(0)}%;background:${done ? 'var(--up)' : 'var(--ch3)'}` })), v: Math.round(p * 100) + ' %', onclick: () => go('#/g/' + g.id) }); })));
+    box.append(nWh('Le détail', null), nDetail('Répartition visée', 'aujourd’hui → objectif, par classe', '#/a/t'), nDetail('Ma snowball dans le temps', 'projection à 10, 20, 30 ans', '#/b'));
     return box;
   }
 
-  // --- Écran 3 : Moi (le détail, pour qui veut) ---
-  function vMe() {
-    const K = keyFigures(), box = h('div', { class: 'vz' });
-    box.append(top());
-    box.append(h('div', { class: 'vz-card' }, h('div', { class: 'vz-h' }, 'Mes comptes', h('b', null, nE(K.a.v))),
-      ...S.envs.slice().sort((a, b) => agg(b.lines).v - agg(a.lines).v).map(e => { const a = agg(e.lines), g = a.c > 0 && !TYPES[e.type].nc ? (a.v - a.c) / a.c : null;
-        return h('button', { class: 'vz-row', onclick: () => go('#/e/' + e.id) }, bankLogo(e, 36) || h('span', { class: 'vz-ico' }, getIcon('wallet', 16)),
-          h('div', { class: 'vz-row-t' }, h('b', null, e.name), h('span', null, [e.bank, TYPES[e.type].n].filter(Boolean).join(' · '))),
-          h('div', { class: 'vz-row-v num' }, nE(a.v), g != null ? h('small', { class: g >= 0 ? 'vz-up' : 'vz-dn' }, (g >= 0 ? '+' : '−') + Math.abs(g * 100).toFixed(1).replace('.', ',') + ' %') : null)); })));
-    const link = (ic, t, s, fn) => h('button', { class: 'vz-row', onclick: fn }, h('span', { class: 'vz-ico' }, getIcon(ic, 16)), h('div', { class: 'vz-row-t' }, h('b', null, t), h('span', null, s)), getIcon('chevron-right', 16));
-    box.append(h('div', { class: 'vz-card' }, h('div', { class: 'vz-h' }, 'Le détail'),
-      link('calculator', 'Budget du mois', `il vous reste ${nE(K.cap)} par mois`, () => go('#/u')),
-      link('percent', 'Frais, impôts et crédits', `${nE(K.sm.f)} de frais par an`, () => go('#/n/d')),
-      link('target', 'Mes projets', `${gl().length} projet${gl().length > 1 ? 's' : ''}`, () => go('#/g')),
-      link('calendar', 'Mon plan, mois par mois', 'achats et mises de côté', () => go('#/s/d')),
-      link('plus', 'Ajouter', 'un compte, un titre, un crédit, un projet…', () => openAddMenu()),
-      link('edit', 'Réglages', 'apparence, sauvegarde, code', () => openSettingsModal())));
-    box.append(h('div', { class: 'vz-sub', style: 'text-align:center;margin-top:18px' }, 'Proposition « vision » · ', h('a', { href: 'index.html', style: 'color:#9CC2FF' }, 'revenir à l’appli classique')));
+  // ---------- Écran 3 : Chaque mois (budget + plan + à faire, d'un seul trajet) ----------
+  function vMonth() {
+    const K = keyFigures(), B = K.B, Y = nowYear(), M = nowMonth(), T = getStrategy(Y), box = h('div', { class: 'n-view', style: '--cc: var(--ch4); --cl: var(--ch4-l);' }, nHead('Le trajet de votre argent', 'Chaque mois'));
+    const ln = (k, v, o = {}) => h(o.fn ? 'button' : 'div', { class: 'bud-r' + (o.strong ? ' strong' : ''), onclick: o.fn || null }, h('span', null, k, o.fn ? getIcon('edit', 13) : null), h('b', { class: 'num', style: o.col ? `color:${o.col}` : null }, v));
+    const left = K.cap + K.prov;
+    box.append(nWh('1 · Ce qui rentre, ce qui sort', 'var(--ch2)'), h('div', { class: 'n-card' }, h('div', { class: 'bud-sum', style: 'margin-top:0' },
+      ln('Revenus nets', B.rev > 0 ? nE(B.rev) : 'À renseigner', { fn: () => openRevenueEditModal(B) }),
+      ln('Dépenses du mois', '− ' + nE(K.spend), { fn: () => go('#/u') }),
+      K.ann > 0 ? ln('Grosses dépenses, lissées', '− ' + nE(K.ann), { fn: () => go('#/u') }) : null,
+      ln('Il reste à placer', nE(left), { strong: true, col: left >= 0 ? 'var(--up)' : 'var(--down)' }))));
+    // 2 · Où va ce qui reste
+    const buys = T.b.filter(b => b.m === M), bTot = buys.reduce((t, b) => t + b.amt, 0), free = left - bTot - K.prov;
+    const rows = [
+      ...buys.map(b => { const e = S.envs.find(x => x.id === b.env), l = e && e.lines.find(x => x.m && x.sym === b.sym);
+        return nRow({ lead: h('span', { class: 'n-todo-lg' }, lineLogo({ m: 1, sym: b.sym, name: b.name, kind: b.kind, isin: l && l.isin }, 36)), t: b.name, s: `${e ? e.name : ''} · ${b.done ? 'acheté ✓' : 'à acheter'}`, v: nE(b.amt), vs: !b.done ? pill('Valider', () => openExecuteBuyModal(b)) : null }); }),
+      ...T.p.map(p => { const e = S.envs.find(x => x.id === p.env), ok = (T.pd[M] || []).includes(p.id);
+        return nRow({ lead: h('span', { class: 'n-todo-lg n-side' }, getIcon('wallet', 18)), t: `Mise de côté · ${p.name}`, s: `vers ${e ? e.name : ''} · ${ok ? 'faite ✓' : 'à faire'}`, v: nE(p.amt), vs: !ok ? pill('Valider', () => applyProv(p, M, Y)) : null }); })];
+    if (free > 1) rows.push(nRow({ lead: h('span', { class: 'n-todo-lg vd-free' }, getIcon('alert-triangle', 16)), t: 'Sans destination', s: 'reste sur le compte courant, sans rien rapporter', v: nE(free), vc: 'var(--warn)', vs: pill('Placer', () => openAddBuyModal(Y), 'var(--warn)') }));
+    box.append(nWh('2 · Où va ce qui reste', 'var(--ch4)', nE(left)));
+    if (left > 0) box.append(h('div', { class: 'n-bar2', style: 'margin: 10px 2px 0;' }, ...[[bTot, 'var(--ch1)'], [K.prov, 'var(--ch4)'], [Math.max(0, free), 'var(--warn)']].filter(x => x[0] > 0).map(([v, c]) => h('i', { style: `flex:${v};background:${c}` }))),
+      h('div', { class: 'n-lg', style: 'margin: 6px 2px 0;' }, h('span', null, h('i', { style: 'background:var(--ch1)' }), `Achats ${nE(bTot)}`), K.prov > 0 ? h('span', null, h('i', { style: 'background:var(--ch4)' }), `Mises de côté ${nE(K.prov)}`) : null, free > 1 ? h('span', null, h('i', { style: 'background:var(--warn)' }), `Sans destination ${nE(free)}`) : null));
+    box.append(rows.length ? nTight(...rows) : nTight(nRow({ t: 'Rien de programmé', s: 'Choisissez où placer ce qui reste chaque mois.', vs: pill('Planifier', () => openAddBuyModal(Y)) })));
+    box.append(h('div', { class: 'n-actions', style: 'margin-top:10px' }, pill('+ Achat chaque mois', () => openAddBuyModal(Y)), pill('+ Mise de côté', () => openAddProvModal(Y))));
+    box.append(nWh('Le détail', null), nDetail('Budget du mois', 'catégories, grosses dépenses de l’année', '#/u'), nDetail('Plan mois par mois', 'toute l’année, années suivantes', '#/s/d'), nDetail('Frais, impôts et crédits', 'compte par compte', '#/n/d'));
     return box;
   }
 
-  function top() {
-    return h('div', { class: 'vz-top' }, h('div', { class: 'vz-wm' }, h('img', { src: ICON(), alt: '' }), 'snowball'),
-      h('div', { class: 'vz-acts' }, (() => { const b = h('button', { class: 'vz-ic', 'aria-label': 'Masquer les montants', onclick: () => { toggleDiscreet(); b.innerHTML = eyeSvg(!!S.hide); } }); b.innerHTML = eyeSvg(!!S.hide); return b; })(), h('button', { class: 'vz-ic', 'aria-label': 'Ajouter', onclick: () => openAddMenu() }, getIcon('plus', 18))));
-  }
-  function dock(k) {
-    const a = (href, t, key) => h('a', { href, class: k === key ? 'on' : '' }, t);
-    return h('div', { class: 'vz-dock' },
-      h('button', { class: 'vz-ask', onclick: () => openAIModal() }, getIcon('star', 16), 'Demander à une IA…'),
-      h('div', { class: 'vz-nav' }, a('#/', 'Aujourd’hui', ''), a('#/demain', 'Demain', 'demain'), a('#/moi', 'Moi', 'moi')));
-  }
-
+  // ---------- Navigation : 3 onglets ----------
+  updateNav = function (k) {
+    const tab = VR.includes(k) ? k : (['a', 'e', 'l', 'c', 'g', 'b'].includes(k) ? 'patrimoine' : ['u', 's', 'n'].includes(k) ? 'mois' : '');
+    const todo = monthPlan().filter(x => !x.done).length;
+    const items = [['', 'À décider', 'compass', 'var(--ch1)', todo], ['patrimoine', 'Ce que j’ai', 'wallet', 'var(--ch1)'], ['mois', 'Chaque mois', 'calendar', 'var(--ch4)']];
+    $('#nav-container').replaceChildren(...items.map(([key, l, ic, cc, badge]) => { const a = h('a', { href: '#/' + key, class: 'nav-link', 'aria-current': tab === key ? 'page' : null, style: `--cc: ${cc};` }, getIcon(ic, 20), h('span', null, l)); if (badge) a.append(h('span', { class: 'nav-badge' }, String(badge))); return a; }));
+  };
   render = function () {
     if (WZ_OPEN) return;
     const k = (location.hash || '#/').slice(2).split('/')[0] || '';
-    if (!VROUTES.includes(k)) {
-      document.body.classList.remove('vision'); const d = document.querySelector('.vz-dock'); if (d) d.remove();
-      classicRender();
-      // écrans de détail de l'appli classique : un bouton pour revenir à la vision
-      $('#app').prepend(h('button', { class: 'n-back', style: 'margin-bottom:6px;color:var(--primary)', onclick: () => go('#/moi') }, getIcon('chevron-left', 15), 'Revenir à la vision'));
-      return;
-    }
-    document.body.classList.add('vision');
+    if (!VR.includes(k)) return classicRender();
     try { if (S.envs.length) recordHist(netWorthNow()); } catch (e) {}
-    $('#app').replaceChildren(k === 'demain' ? vTomorrow() : k === 'moi' ? vMe() : vNow());
-    const old = document.querySelector('.vz-dock'); if (old) old.remove();
-    document.body.append(dock(k));
-    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = '#060A14';
+    try { $('#app').replaceChildren(k === 'patrimoine' ? vHave() : k === 'mois' ? vMonth() : vDecide()); }
+    catch (err) { console.error(err); $('#app').replaceChildren(nCard(h('b', null, 'Erreur d’affichage'), nSub(String(err && err.message || err)))); }
+    updateNav(k); updateRelayStatusBadge();
   };
 })();
