@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Proposition « vision » (à part, l'appli n'est pas modifiée)
+- Nouvelle page **`vision.html`** (dans le dépôt Snowball seulement, pas sur le site) : une autre façon de présenter snowball, construite par-dessus les mêmes données, les mêmes calculs et le même questionnaire d'accueil (inchangé). Fond nuit, une idée par écran, 3 écrans au lieu de 5 onglets :
+  - **Aujourd'hui** : la boule de neige au centre (sa taille suit le patrimoine), « elle grossit de X € par mois », la seule chose à faire maintenant, « Vous pourriez vivre X ans sans revenus », grossir contre fondre chaque mois, les projets en jalons ;
+  - **Demain** : projection interactive (horizon, montant mensuel), part de « l'effet boule de neige », projets sur la courbe et « en bonne voie / à renforcer » ;
+  - **Moi** : les comptes et l'accès aux écrans de détail de l'appli classique (avec « Revenir à la vision ») ;
+  - une barre « Demander à une IA… » toujours accessible.
+- Construite par `python3 tools/build-vision.py` à partir d'`index.html` + `prototype/vision/`.
+
 ## Version 75
 - **Mon plan · Vos achats récurrents** : le logo de chaque action ou ETF (avec le badge « ETF ») remplace les pastilles « ACT » / « ETF » ; les mises de côté ont une icône de portefeuille au lieu de « CÔTÉ ».
 - Tests : parcours-accueil 171/171 · snowball 135/135.
