@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## Version 74
+- **Badge « ETF » écrit en entier** sur le logo des achats dans « Ce mois-ci », comme partout ailleurs (avant : un petit rond vert « E »). Le style de la coche « fait » ne s'applique plus au badge.
+- Polices : on garde les polices actuelles pour le moment (proposition Inter mise de côté).
+- Tests : parcours-accueil 171/171 · snowball 134/134.
+
 ## Version 73 — « Ce mois-ci » : une chose à la fois
 - **Une seule ligne à la fois** dans « Ce mois-ci » (Accueil) : la plus ancienne à faire. Une fois validée, la suivante apparaît. Le nombre de choses à faire est indiqué à droite du titre (« 3 à faire »).
 - **Petit bouton pour tout voir** : « Voir les 2 autres · 1 fait » déroule l'ensemble (à faire et déjà fait), « Réduire » replie.

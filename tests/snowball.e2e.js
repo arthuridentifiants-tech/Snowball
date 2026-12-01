@@ -122,6 +122,7 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     // v73 : une seule chose à faire à la fois, logo de l'action, bouton pour tout voir
     ok(await p.locator('#app .n-todo').count() === 1, 'Ce mois-ci : une seule ligne à la fois');
     ok(await p.locator('#app .n-todo .n-todo-lg .lg').count() === 1, 'Ce mois-ci : logo de l’action à acheter');
+    ok(await p.evaluate(() => { const tg = document.querySelector('#app .n-todo .lg-tag'), ref = document.createElement('i'); ref.className = 'lg-tag'; document.body.append(ref); const same = !tg || (tg.textContent === 'ETF' && getComputedStyle(tg).borderRadius === getComputedStyle(ref).borderRadius && getComputedStyle(tg).fontSize === getComputedStyle(ref).fontSize); ref.remove(); return same; }), 'badge « ETF » écrit en entier, identique partout');
     const firstT = await p.locator('#app .n-todo b').first().innerText();
     await p.click('#app .n-unfold'); await p.waitForTimeout(250);
     ok(await p.locator('#app .n-todo').count() > 1 && /Réduire/.test(await p.locator('#app .n-unfold').innerText()), 'Ce mois-ci : le bouton déroule l’ensemble');
@@ -143,7 +144,7 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     await p.evaluate(() => { location.hash = '#/a'; }); await p.waitForTimeout(250);
     ok(await p.locator('.n-fresh').count() === 1, 'Mon argent : date de mise à jour des cours et des soldes');
     await p.evaluate(() => openAboutModal()); await p.waitForTimeout(150);
-    ok(/Version 73/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
+    ok(/Version 74/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
     const tap = async c => { for (const k of c) await p.click(`#lock .lk-k[aria-label="${k}"]`); await p.waitForTimeout(250); };
     await p.evaluate(() => { $('#modal-root').innerHTML = ''; openPinModal(); }); await p.waitForTimeout(150);
     ok(/Choisissez un code/.test(await p.locator('#lock').innerText()), 'code : création avec le pavé numérique');
