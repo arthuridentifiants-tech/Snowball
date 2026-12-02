@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## Version 76 — moins mais mieux
+Règle : chaque onglet = un chiffre clé, un graphique, une liste, une action ; le reste passe dans « En savoir plus » ou disparaît.
+1. Barre du haut : plus de bouton Actualiser (mise à jour automatique, ou tirer l'écran vers le bas).
+2. Accueil : 4 blocs au lieu de 8 — votre snowball, L'essentiel, Ce mois-ci, Santé financière.
+3. « À venir » devient une petite ligne « Bientôt : … » sous Ce mois-ci.
+4. « Vos prochaines actions » devient une seule ligne : « Santé 90/100 · 2 points à améliorer » (le détail s'ouvre d'un toucher).
+5. « Pourquoi ça a bougé » passe dans Mon argent (« En savoir plus »).
+6. « Conseil du jour » retiré.
+7. Mon argent : un seul graphique de répartition (barres par classe, objectif en pointillé) au lieu du camembert + allocation ; sans objectif, la répartition actuelle s'affiche quand même.
+8-9. Mes coûts : le grand diagramme de flux passe dans « En savoir plus ».
+10-11. Mon plan : le calendrier des dividendes passe dans « En savoir plus » de « Ce que votre snowball vous rapporte ».
+12. Code retiré (inaccessible) : santé détaillée en double, simulateur louer ou acheter, succès (et leur message à la fin du questionnaire), conseils du jour, camembert. 9 813 → 9 495 lignes. Les données ne sont pas touchées.
+- Pour revenir en arrière : l'appli d'avant est la version 75 (commit f39ae3c).
+- Tests : parcours-accueil 171/171 · snowball 143/143.
+
 ## Proposition « vision » v2 (à part, l'appli n'est pas modifiée)
 - La v1 (fond nuit) est remplacée : on garde le visuel de l'appli, mais l'organisation change complètement. 3 onglets au lieu de 5 :
   - **À décider** : le patrimoine, la seule chose à valider ce mois-ci, puis des **décisions classées par euros en jeu**, chacune expliquée et avec son bouton (épargne de précaution, argent du mois sans destination, argent qui dort, compte trop cher, PEA plutôt que compte-titres, projets qui ne tiennent pas, répartition visée, sauvegarde) ;
