@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## Retour à la version 75 (à la demande)
+- La version 76 « moins mais mieux » est annulée : l'appli, ses tests et `vision.html` reviennent exactement à la version 75. La personne va donner ses propres modifications.
+- Tests : parcours-accueil 171/171 · snowball 135/135.
+
 ## Version 76 — moins mais mieux
 Règle : chaque onglet = un chiffre clé, un graphique, une liste, une action ; le reste passe dans « En savoir plus » ou disparaît.
 1. Barre du haut : plus de bouton Actualiser (mise à jour automatique, ou tirer l'écran vers le bas).

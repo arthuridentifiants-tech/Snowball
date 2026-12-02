@@ -144,7 +144,7 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     await p.evaluate(() => { location.hash = '#/a'; }); await p.waitForTimeout(250);
     ok(await p.locator('.n-fresh').count() === 1, 'Mon argent : date de mise à jour des cours et des soldes');
     await p.evaluate(() => openAboutModal()); await p.waitForTimeout(150);
-    ok(/Version 76/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
+    ok(/Version 75/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
     const tap = async c => { for (const k of c) await p.click(`#lock .lk-k[aria-label="${k}"]`); await p.waitForTimeout(250); };
     await p.evaluate(() => { $('#modal-root').innerHTML = ''; openPinModal(); }); await p.waitForTimeout(150);
     ok(/Choisissez un code/.test(await p.locator('#lock').innerText()), 'code : création avec le pavé numérique');
@@ -197,11 +197,7 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     await p.evaluate(() => { location.hash = '#/g/' + S.goals[2].id; }); await p.waitForTimeout(300);
     ok(!/de l’objectif financé/.test(await p.locator('#app').innerText()), 'page d’un projet : plus de maison');
     await p.evaluate(() => { const g = allLines().map(l => l.divs); allLines().forEach(l => { l.divs = (l.divs || []).length ? [{ d: (nowYear() - 3) + '-05-20', amt: 40 }] : []; }); location.hash = '#/x'; location.hash = '#/s'; window._dv = g; }); await p.waitForTimeout(300);
-    // v76 : le calendrier est dans « En savoir plus » de « Ce que votre snowball vous rapporte »
-    ok(!/Calendrier des dividendes/.test(await p.locator('#app').innerText()), 'Mon plan : calendrier des dividendes retiré de l’écran');
-    await p.evaluate(() => sheetPassive()); await p.waitForTimeout(200);
-    ok(/Aucun dividende/.test(await p.locator('#modal-root').innerText()), 'Mon plan : calendrier des dividendes (vide expliqué) dans « En savoir plus »');
-    await p.evaluate(() => { $('#modal-root').innerHTML = ''; });
+    ok(/Aucun dividende/.test(await p.locator('#app').innerText()), 'Mon plan : calendrier des dividendes vide expliqué');
     await p.evaluate(() => { allLines().forEach((l, i) => { l.divs = window._dv[i]; }); save(); location.hash = '#/n'; }); await p.waitForTimeout(300);
     ok(!/k€/.test(await p.locator('.n-tight').filter({ hasText: 'Frais des placements' }).innerText()), 'Ce qui fait fondre : montants complets'); }
   // 4 quinquies. Version 69 : écrans « Tout le détail » harmonisés
@@ -213,21 +209,6 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     ok(await p.locator('#app .n-row .n-todo-lg .lg').count() >= 2 && await p.locator('#app .n-tag').count() === 0, 'Mon plan : logos des actions et ETF (plus de pastilles ACT / ETF / CÔTÉ)');
     ok(/Supprimer ce compte/.test(await txt('#/e/' + await p.evaluate(() => S.envs[0].id))), 'page d’un compte : « Supprimer ce compte »');
     ok(await p.evaluate(() => getComputedStyle(document.querySelector('.section-title')).textTransform) === 'none', 'titres de section au style des onglets'); }
-  // 4 sexies. Version 76 « moins mais mieux »
-  { await p.evaluate(() => { $('#modal-root').innerHTML = ''; location.hash = '#/x'; location.hash = '#/'; }); await p.waitForTimeout(300);
-    const acc = await p.locator('#app').innerText();
-    ok(!/À venir|Pourquoi ça a bougé|Vos prochaines actions|Comprenez avant|Diversifiez/.test(acc) && /Santé financière/.test(acc) && /Bientôt/.test(acc), 'Accueil allégé : santé en une ligne, « Bientôt » sous Ce mois-ci, plus de conseil du jour');
-    ok(await p.evaluate(() => getComputedStyle(document.getElementById('btn-refresh')).display) === 'none', 'barre du haut : plus de bouton Actualiser');
-    await p.evaluate(() => { location.hash = '#/a'; }); await p.waitForTimeout(300);
-    ok(await p.locator('#app .n-pie').count() === 0 && await p.locator('#app .n-al').count() > 0, 'Mon argent : un seul graphique de répartition (plus de camembert)');
-    await p.locator('#app .n-more', { hasText: 'Pourquoi ça a bougé' }).click(); await p.waitForTimeout(200);
-    ok(/Votre épargne/.test(await p.locator('#modal-root').innerText()), 'Mon argent : « Pourquoi ça a bougé » dans En savoir plus');
-    await p.evaluate(() => { $('#modal-root').innerHTML = ''; location.hash = '#/n'; }); await p.waitForTimeout(300);
-    ok(await p.locator('#app .n-sankey').count() === 0, 'Mes coûts : diagramme de flux retiré de l’écran');
-    await p.evaluate(() => sheetBudget()); await p.waitForTimeout(200);
-    ok(await p.locator('#modal-root .n-sankey svg').count() === 1, 'Mes coûts : diagramme de flux dans En savoir plus');
-    await p.evaluate(() => { $('#modal-root').innerHTML = ''; location.hash = '#/h'; }); await p.waitForTimeout(300);
-    ok(await p.evaluate(() => location.hash) === '#/', 'anciens écrans (santé détaillée, louer ou acheter) : retour à l’Accueil'); }
   // 5. Thème sombre et persistance
   await p.evaluate(() => { S.theme = 'dark'; save(); applyTheme(); });
   ok(await p.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'thème sombre');
