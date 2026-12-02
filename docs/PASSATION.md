@@ -224,6 +224,8 @@ Conseils :
 
 ## 10. Points ouverts
 
+- **Proposition « refonte »** (décembre 2026, en attente de l'avis de la personne) : `refonte.html` = `index.html` + `prototype/refonte/refonte.css` + `refonte.js` (remplace `render()` pour `#/`, `#/mois`, `#/objectifs`, `#/frais` ; les autres adresses affichent les écrans classiques avec un bouton Retour). Reconstruire avec `python3 tools/build-refonte.py`. Pas publiée sans accord.
+
 - **v76 « moins mais mieux » ANNULÉE** (retour à la v75 à la demande ; la personne donnera ses propres modifications). Pour mémoire, la v76 proposait : Accueil en 4 blocs, un seul graphique de répartition, Sankey et calendrier des dividendes dans « En savoir plus », code inaccessible retiré. Retour possible : `git show f39ae3c:index.html > index.html`.
 
 - **Proposition « vision » v2** (décembre 2026, en attente de l'avis de la personne ; la v1 « fond nuit » a été jugée ratée) : `vision.html` = `index.html` + `prototype/vision/vision.css` + `vision-layer.js` (remplace `render()` et `updateNav()` pour `#/` À décider, `#/patrimoine` Ce que j'ai, `#/mois` Chaque mois ; les autres adresses affichent les écrans classiques). Publiée sur `snowball-app/vision.html` avec l'accord de la personne ; à retirer sur simple demande. Reconstruire avec `python3 tools/build-vision.py`. Pas publiée sur `snowball-app` sans accord explicite.

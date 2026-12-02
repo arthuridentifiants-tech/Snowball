@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Proposition « refonte » (page à part, l'appli n'est pas modifiée)
+- Nouvelle interface complète **`refonte.html`**, construite à partir de la liste de fonctionnalités de la personne, sur les mêmes données, les mêmes calculs et le même questionnaire d'accueil. Nouveau visuel (cartes douces, une couleur par classe d'actifs, petits graphiques), 4 onglets + IA :
+  - **Accueil** : patrimoine net, courbe compacte (1M/3M/1A/Max), plus-values sur les placements ; tuiles par classe (Bourse, Assurance vie, Crypto, Épargne salariale, Épargne de sécurité, Immobilier) avec horizon et raison d'être ; prochaines disponibilités (PEA 5 ans, assurance vie 8 ans, PEE…) ; santé financière ; « À garder en tête » (conseils) ; « Notre stratégie » (convictions modifiables).
+  - **Ce mois** : toutes les opérations du mois à cocher (achats, virements vers les livrets, provision des dépenses annuelles, virements libres comme le compte joint) ; budget avec reste à investir et diagramme de flux compact ; abonnements en cours (par mois et par an).
+  - **Objectifs** : projets de vie et effort mensuel ; répartition cible « aujourd'hui / cible » en deux barres, avec les écarts ; projection « si je continue ainsi » (5, 10, 20 ans, prudent / central / favorable, +100 € / +300 €).
+  - **Frais** : coût mensuel du patrimoine, cumul sur 1, 5, 10 et 20 ans, détail par type (gestion, intérêts, assurance emprunteur, frais bancaires, courtage, impôts latents) ; chaque crédit expliqué (intérêts / capital ce mois-ci, une barre par année).
+- Nouvelles données (facultatives) : `S.rfTarget` (cible par nouvelle classe), `S.rfConv` (convictions), `S.rfOps` (virements libres), `S.rfDone` (opérations cochées), `S.rfTip`.
+- Construite par `python3 tools/build-refonte.py`.
+
 ## Retour à la version 75 (à la demande)
 - La version 76 « moins mais mieux » est annulée : l'appli, ses tests et `vision.html` reviennent exactement à la version 75. La personne va donner ses propres modifications.
 - Tests : parcours-accueil 171/171 · snowball 135/135.
