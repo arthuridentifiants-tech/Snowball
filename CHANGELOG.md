@@ -1,5 +1,8 @@
 # Journal des modifications
 
+## Retrait de la proposition « refonte » (à la demande)
+- `refonte.html` est retirée du site : elle ne convient pas. L'appli reste en version 75. Le code est conservé dans `prototype/refonte/` pour mémoire.
+
 ## Proposition « refonte » (page à part, l'appli n'est pas modifiée)
 - Nouvelle interface complète **`refonte.html`**, construite à partir de la liste de fonctionnalités de la personne, sur les mêmes données, les mêmes calculs et le même questionnaire d'accueil. Nouveau visuel (cartes douces, une couleur par classe d'actifs, petits graphiques), 4 onglets + IA :
   - **Accueil** : patrimoine net, courbe compacte (1M/3M/1A/Max), plus-values sur les placements ; tuiles par classe (Bourse, Assurance vie, Crypto, Épargne salariale, Épargne de sécurité, Immobilier) avec horizon et raison d'être ; prochaines disponibilités (PEA 5 ans, assurance vie 8 ans, PEE…) ; santé financière ; « À garder en tête » (conseils) ; « Notre stratégie » (convictions modifiables).
