@@ -79,8 +79,8 @@ Relais **Google Apps Script** par défaut, sans réglage : `DEFAULT_RELAY_URL = 
 | Route | Écran |
 |---|---|
 | `#/` | Accueil (`vToday`) |
-| `#/a` · `#/a/d` · `#/a/t` | Mon argent (`vMoney`) · Immobilier et historique (`vMoneyDetail`) · Répartition visée (`vTarget`, carte `asIsCard`) |
-| `#/b` | (ancienne projection) → Mes projets, qui contient « Si je continue ainsi » (v77) |
+| `#/a` · `#/a/d` · `#/a/t` | Mon argent (`vMoney`) · Immobilier et historique (`vMoneyDetail`) · Allocation cible (`vTarget`) |
+| `#/b` | Ma boule de neige, projection (`vBall`) |
 | `#/h` | Santé détaillée (`vHealth`, plus utilisée dans le parcours) |
 | `#/c/i` · `#/e/id` · `#/l/env/ligne` | Classe d'actifs · page d'un compte (`vEnv`) · page d'une ligne (`vLine`) |
 | `#/n` · `#/n/d` · `#/u` | Mes coûts (`vCosts`) · Frais, impôts, crédits (`vNet`) · Budget (`vTools`) |
@@ -103,47 +103,45 @@ Relais **Google Apps Script** par défaut, sans réglage : `DEFAULT_RELAY_URL = 
 
 ---
 
-## 5. Ce que contient l'appli aujourd'hui (v77)
+## 5. Ce que contient l'appli aujourd'hui (v50)
 
-Depuis la v77, l'appli n'affiche que la liste de fonctionnalités voulue par la personne (même visuel, mêmes 5 onglets).
+Les numéros entre parenthèses renvoient au catalogue `prototype/catalogue-widgets.html`.
 
 ### Barre du haut
-Logo snowball · mode discret · actualiser les cours · **bouton « ✦ IA »** · bouton **+** · Réglages.
+Logo snowball · actualiser les cours · **bouton « ✦ IA »** · bouton **+** (Ajouter : compte, titre, crédit, dépense, projet, achat mensuel) · Réglages.
 
 ### Accueil (dans l'ordre)
-1. Carte « Reprendre votre parcours » si le questionnaire est inachevé.
-2. **Votre snowball** : patrimoine net, variation 30 jours et 12 mois, **plus-values latentes** des placements (€ et %, `latentGain()`), **courbe compacte** (1M/3M/6M/1A/Max, « Par classe »). « Projeter › » mène à Mes projets.
-3. **Ce mois-ci** : une seule opération à la fois (la plus ancienne), « Voir tout » déroule le reste (`monthPlan()` : achats, virements vers les livrets, provision des grosses dépenses, virements libres, comptes à mettre à jour, sauvegarde).
-4. **Ma santé financière** : score /100 et les 3 points à améliorer ; touche → radar et 6 repères.
-5. **Notre stratégie** : convictions gravées, modifiables (`S.conv`, `openConvModal`, exemples `CONV_DEF`).
-6. **Conseil du jour**.
-Retirés en v77 : L'essentiel, À venir, Pourquoi ça a bougé.
+1. Carte « Reprendre votre parcours » si le questionnaire est inachevé (21).
+2. **Votre boule de neige** (23, 24) : patrimoine net, variation 30 jours et 12 mois, **courbe** avec périodes 1M/3M/6M/1A/Max (les périodes plus longues que l'historique sont grisées) et bouton **« Par classe »** (une courbe par classe d'actifs + total en pointillé, légende cliquable). Bouton « Projeter › » vers la projection (96, 97).
+3. **L'essentiel** (26) : 4 lignes colorées, une par onglet, avec leur chiffre clé.
+4. **Ce mois-ci** (27) : achats et mises de côté à valider (bouton Valider), comptes sans cours dont le solde n'a pas bougé depuis 3 mois (« Mettre à jour »).
+5. **À venir** (34) sur 60 jours : grosses dépenses, dividendes estimés, fin de crédit, échéance de projet.
+6. **Pourquoi ça a bougé** (30) : épargne, marchés, intérêts, frais, comptes ajoutés/retirés.
+7. **Vos prochaines actions** (45) : les 3 repères de santé à améliorer avec un conseil ; touche → feuille avec **radar** (41) et **grille des 6 indicateurs** (40).
+8. **Conseil du jour** (35).
 
 ### Mon argent
-- Patrimoine net + Biens / Crédits / Impôts à venir.
-- **Par classe** (`RC`, `rcClasses()`) : Bourse (PEA, CTO), Assurance vie, Crypto, Épargne salariale, Épargne de sécurité (livrets), Immobilier (seulement si vous en avez), Autres. Chaque classe : raison d'être, horizon, montant, plus-value ; touche → fiche (`sheetClass`) avec ses comptes et leur disponibilité.
-- **Prochaines disponibilités** (`availabilities()`, dates d'ouverture `S.prof.open`) : livrets tout de suite, PEA 5 ans, assurance vie 8 ans, PEE 5 ans, PER à la retraite ; ligne pour ajouter les dates manquantes.
-- **Ma répartition** : deux barres « Aujourd'hui / Ma cible » + écarts par classe + « Orientez vos prochains achats vers… ». Modifier → fenêtre à pas de 5 % (`openRcTargetModal`), enregistrée dans `S.tgt` (par nouvelle classe) ; `S.target` (anciennes classes) est tenu à jour pour l'IA. Sans `S.tgt`, l'ancienne cible est reprise (`rcTarget()`, part « Épargne » répartie au prorata).
-- **Comptes** → page d'un compte. Tout le détail : immobilier et historique.
-Retiré en v77 : le camembert.
+- Patrimoine net + Biens / Crédits / Impôts à venir sur 3 lignes.
+- **Camembert** de répartition (46).
+- **Allocation cible** : barres à la couleur de chaque classe, objectif en contour pointillé, part actuelle en grand et écart en mots (« il manque 28 % », « 30 % de trop », « dans l'objectif »), phrase « Orientez vos prochains achats vers… sans rien vendre ». Bouton **Modifier** → fenêtre à **curseurs** (pas de 5 %, total en direct, « Ajuster à 100 % »). « En savoir plus » → aujourd'hui → objectif et achats du mois (51, 52).
+- **Comptes** avec logo de la banque → page d'un compte (57) avec logos des titres, assurance vie (58, 72), bien immobilier et graphique d'amortissement (61).
+- Tout le détail : immobilier et historique (correction de la courbe).
 
 ### Mes coûts
-- **Budget du mois** : « il vous reste » pour investir, barre, **flux compact** (`sankeyMini`) ; « En savoir plus » → détail.
-- **Abonnements** (groupe `subs` du budget) : par mois et par an.
-- **Ce que vous coûtent vos frais** (`feeData`, `feesCard`) : par mois, 1 / 5 / 10 / 20 ans (frais des placements à 4 %/an avec le plan actuel, intérêts et assurance des crédits restants, frais bancaires et impôts repérés dans le budget), puis détail par type ; courtage payé ; impôts si vous vendiez tout.
-- **Mes crédits** (`loanCard`) : intérêts / capital / assurance de la mensualité du mois, une barre par année (intérêts en rouge, capital en vert, pointillé = aujourd'hui), emprunté / coût total / reste dû.
-Retiré en v77 : « Ce qui fait fondre ».
+- **« Chaque mois, il vous reste »** en grand + barre dépenses / mis de côté / épargne possible (65), puis le **diagramme de flux d'origine** (Sankey, 64) ; « En savoir plus » → dépenses par poste et grosses dépenses de l'année (66).
+- **Ce qui fait fondre votre boule** (76) sur 20 ans ; « En savoir plus » → classement des fuites (78).
+- Tout le détail : frais et fiscalité par compte (70), effet des frais dans le temps (71), crédits (73, 74) ; budget (67, 68).
 
 ### Mes projets
-- **À mettre de côté chaque mois** pour les projets en cours, avec « vous le pouvez » ou « il manque ».
-- **Mes projets de vie** : une ligne par projet (date, financé / visé, barre, €/mois) → page du projet.
-- **Si je continue ainsi** (`projCard`) : placements et livrets + plan actuel (achats programmés et mises de côté), dans 5 / 10 / 20 ans, petite courbe, Prudent / Central / Favorable, Tel quel / +100 € / +300 €.
+- Carte **X / Y atteints** (79) : déjà financé, total visé, reste.
+- Carte **« À mettre de côté chaque mois »** : total en grand, barre de l'épargne possible découpée par projet en cours + marge (ou manque en rouge), une ligne par projet avec €/mois et durée.
+- **Chaque projet** (liste) → page du projet ; « Ajouter un projet ».
 
 ### Mon plan
-- **Opérations du mois** en tête, à cocher (`monthPlan()` sans les mises à jour de solde) : achats, virements vers les livrets, provision des grosses dépenses, virements libres (compte joint…). « + Ajouter » → achat, virement livret ou autre virement (`openOpModal`, `S.mOps`) ; coches des opérations libres dans `S.mDone['AAAA-MM']`, annulables.
-- **Ce qui revient chaque mois** : achats récurrents (logos), virements livrets, virements libres (touche → modifier), provision des dépenses annuelles.
-- Tout le détail : plan complet.
-Retirés en v77 : revenus passifs, calendrier des dividendes.
+- **Vos achats récurrents** (91) + mises de côté (88), boutons Planifier un achat / Mise de côté / Modifier.
+- **Ce que votre boule vous rapporte** (93) ; « En savoir plus » → mois par mois et qui vous paie (94).
+- **Calendrier des dividendes** (95).
+- Tout le détail : plan complet (années précédentes et suivantes).
 
 ### Exécuter un achat (bouton Valider)
 Sur un **PEA**, uniquement des **actions/parts entières** : nombre = (budget − frais) ÷ cours, arrondi vers le bas, boutons − et +, récapitulatif « 5 actions × 190,48 € = 952,40 € investis ». **Seul le montant réellement investi est compté** (le reste non investi n'est compté nulle part). Ailleurs, les fractions restent possibles.
@@ -227,6 +225,7 @@ Conseils :
 ## 10. Points ouverts
 
 - **Proposition « refonte » REFUSÉE** (décembre 2026 : « j'aime pas » ; retirée du site, code gardé pour mémoire) : `refonte.html` = `index.html` + `prototype/refonte/refonte.css` + `refonte.js` (remplace `render()` pour `#/`, `#/mois`, `#/objectifs`, `#/frais` ; les autres adresses affichent les écrans classiques avec un bouton Retour). Reconstruire avec `python3 tools/build-refonte.py`. Ne pas la republier.
+- **Version 77 ANNULÉE** (décembre 2026 : « reviens en arrière ») : appli recentrée sur la liste de fonctionnalités (classes avec raison d'être, disponibilités, frais 1/5/10/20 ans, crédits expliqués, opérations du mois à cocher, projection compacte). Retour à la v75. Le code reste dans l'historique git (commit 90c46ed) si on veut en reprendre des morceaux.
 
 - **v76 « moins mais mieux » ANNULÉE** (retour à la v75 à la demande ; la personne donnera ses propres modifications). Pour mémoire, la v76 proposait : Accueil en 4 blocs, un seul graphique de répartition, Sankey et calendrier des dividendes dans « En savoir plus », code inaccessible retiré. Retour possible : `git show f39ae3c:index.html > index.html`.
 

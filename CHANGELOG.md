@@ -1,5 +1,8 @@
 # Journal des modifications
 
+## Version 77 annulée (à la demande)
+- La version 77 (appli recentrée sur la liste de fonctionnalités) ne convient pas : retour à la version 75, à l'identique. Le détail de la v77 reste ci-dessous pour mémoire.
+
 ## Version 77 — l'appli recentrée sur la liste de fonctionnalités
 Même visuel, mêmes 5 onglets ; l'appli n'affiche plus que ce qui a été demandé.
 - **Accueil** : patrimoine, courbe compacte et **plus-values latentes** ; « Ce mois-ci » (une ligne à la fois) ; santé financière et quoi améliorer ; **Notre stratégie** (convictions modifiables) ; conseil du jour. Retirés : L'essentiel, À venir, Pourquoi ça a bougé.
