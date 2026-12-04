@@ -118,7 +118,7 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
   { await p.evaluate(() => { $('#modal-root').innerHTML = ''; location.hash = '#/'; }); await p.waitForTimeout(300);
     ok(await p.evaluate(() => !!document.querySelector('.brand-icon svg circle') && !document.getElementById('splash')), 'mini-logo dans la barre du haut, écran de lancement retiré');
     ok(await p.evaluate(() => getComputedStyle(document.body).fontVariantNumeric.includes('tabular-nums')), 'chiffres de même largeur');
-    ok(!/k€/.test(await p.locator('.ess-row').first().innerText()), 'L’essentiel : montant complet (pas de k€)');
+    ok(!/k€/.test(await p.locator('#app .n-latent').innerText()) && /Plus-values latentes/.test(await p.locator('#app .n-hero').innerText()), 'Accueil : plus-values latentes en montant complet (pas de k€)');
     // v73 : une seule chose à faire à la fois, logo de l'action, bouton pour tout voir
     ok(await p.locator('#app .n-todo').count() === 1, 'Ce mois-ci : une seule ligne à la fois');
     ok(await p.locator('#app .n-todo .n-todo-lg .lg').count() === 1, 'Ce mois-ci : logo de l’action à acheter');
@@ -144,7 +144,7 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     await p.evaluate(() => { location.hash = '#/a'; }); await p.waitForTimeout(250);
     ok(await p.locator('.n-fresh').count() === 1, 'Mon argent : date de mise à jour des cours et des soldes');
     await p.evaluate(() => openAboutModal()); await p.waitForTimeout(150);
-    ok(/Version 75/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
+    ok(/Version 77/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
     const tap = async c => { for (const k of c) await p.click(`#lock .lk-k[aria-label="${k}"]`); await p.waitForTimeout(250); };
     await p.evaluate(() => { $('#modal-root').innerHTML = ''; openPinModal(); }); await p.waitForTimeout(150);
     ok(/Choisissez un code/.test(await p.locator('#lock').innerText()), 'code : création avec le pavé numérique');
@@ -183,23 +183,23 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     ok(await p.evaluate(() => !!S.pinH), 'code : mauvais code, le verrouillage reste');
     await tap('5678'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => !S.pinH && !S.pinQ) && await p.locator('#lock').count() === 0, 'code : bon code, verrouillage retiré');
-    await p.evaluate(() => { const g = S.goals; S.goals = []; location.hash = '#/x'; location.hash = '#/'; window._g = g; }); await p.waitForTimeout(250);
-    ok(await p.locator('.ess-row .n-pill', { hasText: 'Ajouter' }).count() === 1, 'Mes projets vide : vrai bouton « Ajouter »');
+    await p.evaluate(() => { const g = S.goals; S.goals = []; location.hash = '#/x'; location.hash = '#/g'; window._g = g; }); await p.waitForTimeout(250);
+    ok(await p.locator('#app button', { hasText: 'Ajouter un projet' }).count() === 1, 'Mes projets vide : vrai bouton « Ajouter un projet »');
     await p.evaluate(() => { S.goals = window._g; save(); render(); }); }
   // 4 quater. Version 68 : défauts corrigés
   { await p.evaluate(() => { $('#modal-root').innerHTML = ''; location.hash = '#/e/inconnu'; }); await p.waitForTimeout(300);
-    ok(await p.evaluate(() => location.hash) === '#/' && /L’essentiel/.test(await p.locator('#app').innerText()) && !/Configurer/.test(await p.locator('#app').innerText()), 'compte introuvable : retour à l’Accueil (plus l’ancien tableau de bord)');
+    ok(await p.evaluate(() => location.hash) === '#/' && /Notre stratégie/.test(await p.locator('#app').innerText()) && !/Configurer/.test(await p.locator('#app').innerText()), 'compte introuvable : retour à l’Accueil (plus l’ancien tableau de bord)');
     await p.evaluate(() => { location.hash = '#/nimporte'; }); await p.waitForTimeout(300);
-    ok(/L’essentiel/.test(await p.locator('#app').innerText()), 'adresse inconnue : Accueil');
+    ok(/Notre stratégie/.test(await p.locator('#app').innerText()), 'adresse inconnue : Accueil');
     ok(await p.evaluate(() => S.envs.every(e => e.id && e.lines.every(l => l.id))), 'chaque compte et chaque ligne a un identifiant');
     await p.evaluate(() => { location.hash = '#/l/' + S.envs[0].id + '/' + S.envs[0].lines[0].id; }); await p.waitForTimeout(300);
-    ok(/CW8\.PA/.test(await p.locator('#app').innerText()) && !/L’essentiel/.test(await p.locator('#app').innerText()), 'page d’un titre ouverte');
+    ok(/CW8\.PA/.test(await p.locator('#app').innerText()) && !/Notre stratégie/.test(await p.locator('#app').innerText()), 'page d’un titre ouverte');
     await p.evaluate(() => { location.hash = '#/g/' + S.goals[2].id; }); await p.waitForTimeout(300);
     ok(!/de l’objectif financé/.test(await p.locator('#app').innerText()), 'page d’un projet : plus de maison');
     await p.evaluate(() => { const g = allLines().map(l => l.divs); allLines().forEach(l => { l.divs = (l.divs || []).length ? [{ d: (nowYear() - 3) + '-05-20', amt: 40 }] : []; }); location.hash = '#/x'; location.hash = '#/s'; window._dv = g; }); await p.waitForTimeout(300);
-    ok(/Aucun dividende/.test(await p.locator('#app').innerText()), 'Mon plan : calendrier des dividendes vide expliqué');
+    ok(/Opérations de/.test(await p.locator('#app').innerText()) && !/dividende/i.test(await p.locator('#app').innerText()), 'Mon plan : opérations du mois en tête, plus de calendrier des dividendes');
     await p.evaluate(() => { allLines().forEach((l, i) => { l.divs = window._dv[i]; }); save(); location.hash = '#/n'; }); await p.waitForTimeout(300);
-    ok(!/k€/.test(await p.locator('.n-tight').filter({ hasText: 'Frais des placements' }).innerText()), 'Ce qui fait fondre : montants complets'); }
+    ok(!/k€/.test(await p.locator('.n-tight').filter({ hasText: 'Frais de gestion des placements' }).innerText()), 'Mes coûts : frais par type en montants complets'); }
   // 4 quinquies. Version 69 : écrans « Tout le détail » harmonisés
   { const txt = async h => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(300); return p.locator('#app').innerText(); };
     const all = [await txt('#/u'), await txt('#/n/d'), await txt('#/s/d'), await txt('#/e/' + await p.evaluate(() => S.envs[0].id)), await txt('#/a'), await txt('#/c/0'), await txt('#/g/' + await p.evaluate(() => S.goals[2].id))].join('\n');
@@ -209,6 +209,41 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     ok(await p.locator('#app .n-row .n-todo-lg .lg').count() >= 2 && await p.locator('#app .n-tag').count() === 0, 'Mon plan : logos des actions et ETF (plus de pastilles ACT / ETF / CÔTÉ)');
     ok(/Supprimer ce compte/.test(await txt('#/e/' + await p.evaluate(() => S.envs[0].id))), 'page d’un compte : « Supprimer ce compte »');
     ok(await p.evaluate(() => getComputedStyle(document.querySelector('.section-title')).textTransform) === 'none', 'titres de section au style des onglets'); }
+  // 4 sexies. Version 77 : appli recentrée sur la liste de fonctionnalités
+  { const txt = async x => { await p.evaluate(y => { $('#modal-root').innerHTML = ''; location.hash = '#/x'; location.hash = y; }, x); await p.waitForTimeout(300); return p.locator('#app').innerText(); };
+    const home = await txt('#/');
+    ok(!/L’essentiel|Pourquoi ça a bougé|À venir/.test(home) && /Notre stratégie/.test(home) && /Ma santé financière/.test(home), 'Accueil : courbe, plus-values, santé, stratégie (sans L’essentiel, À venir, Pourquoi)');
+    await p.evaluate(() => openConvModal()); await p.waitForTimeout(150);
+    await p.locator('#modal-root textarea').first().fill('On achète un ETF monde chaque mois.'); await p.click('#modal-root .btn-primary'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => S.conv && S.conv[0] === 'On achète un ETF monde chaque mois.') && /On achète un ETF monde/.test(await p.locator('#app').innerText()), 'Notre stratégie : convictions modifiables et enregistrées');
+    const money = await txt('#/a');
+    ok(/Bourse/.test(money) && /Épargne de sécurité/.test(money) && /Assurance vie/.test(money) && /Long terme/.test(money) && await p.locator('#app .n-pie').count() === 0, 'Mon argent : classes avec raison d’être et horizon, plus de camembert');
+    ok(/Prochaines disponibilités/.test(money) && /Disponible tout de suite/.test(money), 'Mon argent : prochaines disponibilités');
+    ok(/Aujourd’hui/.test(money) && /Ma cible/.test(money), 'Mon argent : aujourd’hui / ma cible');
+    await p.evaluate(() => openRcTargetModal()); await p.waitForTimeout(150);
+    await p.evaluate(() => { [...document.querySelectorAll('#modal-root .n-step button')].filter(b => /^Moins/.test(b.getAttribute('aria-label'))).forEach(b => { for (let i = 0; i < 21; i++) b.click(); }); const pl = document.querySelector('#modal-root .n-step button[aria-label^="Plus"]'); for (let i = 0; i < 20; i++) pl.click(); });
+    await p.click('#modal-root .btn-primary'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => Object.values(S.tgt).reduce((t, v) => t + v, 0) === 100 && Object.values(S.target).reduce((t, v) => t + v, 0) === 100), 'répartition cible : pas de 5 %, enregistrée (ancienne cible tenue à jour pour l’IA)');
+    await p.evaluate(() => { sheetClass(rcClasses()[0]); }); await p.waitForTimeout(150);
+    ok(/Faire grossir|projets|dynamique|bloquée|imprévus/i.test(await p.locator('#modal-root').innerText()), 'fiche d’une classe : raison d’être et comptes');
+    const costs = await txt('#/n');
+    ok(/Abonnements/.test(costs) && /Ce que vous coûtent vos frais/.test(costs) && /5 ans/.test(costs) && /20 ans/.test(costs) && /Intérêts de crédit|Frais de gestion/.test(costs) && !/Ce qui fait fondre/.test(costs), 'Mes coûts : budget, abonnements, frais sur 1, 5, 10, 20 ans par type');
+    ok(await p.evaluate(() => loansAll().length === 0 || document.querySelectorAll('#app .n-loan-svg').length === loansAll().length), 'Mes coûts : chaque crédit expliqué (intérêts et capital, année par année)');
+    ok(await p.evaluate(() => [...document.querySelectorAll('#app svg')].every(s => s.getBoundingClientRect().height <= 170)), 'pas de gros graphique (flux du budget compact compris)');
+    const proj = await txt('#/g');
+    ok(/Si je continue ainsi/.test(proj) && /dans 20 ans/.test(proj), 'Mes projets : projection « si je continue ainsi »');
+    await p.locator('#app .n-segs button', { hasText: '+ 300 €' }).click(); await p.waitForTimeout(200);
+    ok(/dont 300/.test(await p.locator('#app').innerText()), 'projection : + 300 € par mois pris en compte');
+    await txt('#/s');
+    await p.evaluate(() => openOpModal()); await p.waitForTimeout(150);
+    const inp = p.locator('#modal-root input'); await inp.nth(0).fill('Virement compte joint'); await inp.nth(1).fill('400'); await inp.nth(2).fill('Compte joint'); await p.click('#modal-root .btn-primary'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => (S.mOps || []).length === 1) && /Virement compte joint · 400/.test(await p.locator('#app').innerText()), 'Mon plan : virement libre ajouté aux opérations du mois');
+    await p.locator('#app .n-todo', { hasText: 'Virement compte joint' }).locator('.n-pill').click(); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => S.mDone[ymKey()][S.mOps[0].id] === true), 'Mon plan : virement coché pour ce mois');
+    await p.locator('#app .n-todo', { hasText: 'Virement compte joint' }).locator('.n-pill', { hasText: 'Annuler' }).click(); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => !S.mDone[ymKey()][S.mOps[0].id]), 'Mon plan : coche annulable');
+    ok(!/rapporte|dividende/i.test(await p.locator('#app').innerText()), 'Mon plan : plus de revenus passifs ni calendrier des dividendes');
+    await p.evaluate(() => { delete S.mOps; delete S.mDone; delete S.conv; save(); render(); }); }
   // 5. Thème sombre et persistance
   await p.evaluate(() => { S.theme = 'dark'; save(); applyTheme(); });
   ok(await p.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'thème sombre');

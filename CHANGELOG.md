@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## Version 77 — l'appli recentrée sur la liste de fonctionnalités
+Même visuel, mêmes 5 onglets ; l'appli n'affiche plus que ce qui a été demandé.
+- **Accueil** : patrimoine, courbe compacte et **plus-values latentes** ; « Ce mois-ci » (une ligne à la fois) ; santé financière et quoi améliorer ; **Notre stratégie** (convictions modifiables) ; conseil du jour. Retirés : L'essentiel, À venir, Pourquoi ça a bougé.
+- **Mon argent** : classes **Bourse, Assurance vie, Crypto, Épargne salariale, Épargne de sécurité** (+ Immobilier si vous en avez), chacune avec sa raison d'être et son horizon ; **prochaines disponibilités** (PEA 5 ans, assurance vie 8 ans, PEE…) ; **aujourd'hui / ma cible** en deux barres, cible par pas de 5 % (l'ancienne cible est reprise). Retiré : le camembert.
+- **Mes coûts** : budget avec reste pour investir et **flux compact** ; **abonnements** (mois et an) ; **frais** par mois, 1, 5, 10 et 20 ans, détaillés par type (gestion, intérêts, assurance emprunteur, frais bancaires, impôts) ; **chaque crédit expliqué** (part d'intérêts de la mensualité, une barre par année). Retiré : « Ce qui fait fondre ».
+- **Mes projets** : projets de vie et épargne mensuelle nécessaire ; **« Si je continue ainsi »** (5, 10, 20 ans) à la place de la grande scène « Projeter ».
+- **Mon plan** : toutes les **opérations du mois à cocher** en tête (achats, virements livrets, provision des grosses dépenses, **virements libres** comme le compte joint) ; ce qui revient chaque mois. Retirés : revenus passifs, calendrier des dividendes.
+- Plus aucun graphique haut de plus de ~150 px. Code mort retiré (camembert, ancienne projection, anciennes feuilles).
+- Nouvelles données facultatives : `S.tgt`, `S.conv`, `S.mOps`, `S.mDone`. Aucune donnée existante modifiée.
+- Tests : 151 + 171, tous verts (nouveaux contrôles v77 ; tests de L'essentiel, du calendrier des dividendes et de « Ce qui fait fondre » adaptés car ces blocs sont retirés volontairement).
+
 ## Retrait de la proposition « refonte » (à la demande)
 - `refonte.html` est retirée du site : elle ne convient pas. L'appli reste en version 75. Le code est conservé dans `prototype/refonte/` pour mémoire.
 

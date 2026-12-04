@@ -1667,6 +1667,28 @@ button.n-row { cursor: pointer; }
 .n-ind-v { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
 .n-ind .n-hr-info { background: var(--surface-alt); }
 .n-pie, .n-target { margin-top: 4px; }
+/* v77 : classes, répartition, frais, crédits, projection */
+.n-rc { border-radius: 30%; display: grid; place-items: center; flex: none; color: var(--rc); background: color-mix(in srgb, var(--rc) 13%, transparent); }
+.n-rc-h { display: flex; align-items: center; gap: 14px; } .n-rc-h .n-pill { margin-top: 6px; }
+.n-latent { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 13px; margin: -2px 0 4px; } .n-latent span { color: var(--muted); } .n-latent small { font-weight: 600; }
+.n-asis { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: center; font-size: 12.5px; color: var(--muted); } .n-asis .n-bar2 { margin: 0; height: 14px; }
+.n-gaps { display: grid; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.n-gaps > div { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: baseline; font-size: 13.5px; } .n-gaps span { display: flex; align-items: center; gap: 7px; } .n-gaps span i { width: 8px; height: 8px; border-radius: 50%; flex: none; } .n-gaps small { color: var(--muted); font-size: 12.5px; } .n-gaps b { font-weight: 600; text-align: right; min-width: 64px; }
+.n-step-r { display: flex; align-items: center; gap: 10px; padding: 9px 0; } .n-step-r + .n-step-r { border-top: 1px solid var(--border); } .n-step-r .n-tt { flex: 1; min-width: 0; }
+.n-step { display: flex; align-items: center; gap: 8px; flex: none; } .n-step b { min-width: 42px; text-align: center; font-weight: 700; }
+.n-step button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font: inherit; font-size: 17px; cursor: pointer; }
+.n-conv { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14.5px; line-height: 1.45; color: var(--ink); } .n-conv li::marker { color: var(--ch1); font-weight: 700; }
+.n-conv-in { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; } .n-conv-in textarea { flex: 1; min-height: 0; }
+.n-hz { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; } .n-hz > div { background: var(--surface-alt); border-radius: 12px; padding: 8px 6px; text-align: center; }
+.n-hz small { display: block; font-size: 11px; color: var(--muted); } .n-hz b { font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.n-unit { font-size: 16px; font-weight: 600; color: var(--muted); }
+.n-thin { height: 5px; border-radius: 99px; background: var(--surface-alt); overflow: hidden; margin-top: 7px; } .n-thin i { display: block; height: 100%; border-radius: 99px; }
+.n-loan-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .n-loan-h b { font-size: 15px; }
+.n-loan-svg svg, .n-proj-svg { display: block; width: 100%; } .n-svg svg.n-loan-svg { height: 78px; margin-top: 12px; } .n-svg svg.n-proj-svg { height: 90px; margin-top: 12px; }
+.n-segs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; } .n-segs button { font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink-secondary); cursor: pointer; }
+.n-segs button.on { background: var(--ch3); border-color: var(--ch3); color: #fff; }
+.n-ops-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 4px 0 10px; border-bottom: 1px solid var(--border); } .n-ops-h b { font-size: 20px; font-weight: 700; } .n-ops-h span { font-size: 13px; color: var(--muted); }
+.n-tight button.n-row.n-goal { display: flex; flex-wrap: nowrap; align-items: center; } .n-goal .n-tt { flex: 1; min-width: 0; } .n-goal .n-val { flex: none; }
 .n-bar2 { display: flex; gap: 3px; height: 12px; border-radius: 99px; overflow: hidden; margin: 10px 0 2px; }
 .n-bar2 i { display: block; min-width: 4px; }
 
@@ -2278,106 +2300,6 @@ function backButton(href, label) {
 
 /* ==================== VUES ==================== */
 
-function pieChart(cs) {
-  const pts = cs.filter(o => o.x.v > 0);
-  const total = pts.reduce((a, o) => a + o.x.v, 0);
-  const C = 120, R = 106, r = 66, sw = 2.5;
-  const Ro = R, ri = r;
-  const pad = 0;
-  const pt = (a, rad) => [C + rad * Math.cos(a), C + rad * Math.sin(a)];
-  const f = n => n.toFixed(2);
-
-  // Angles strictement proportionnels ; seules les parts minuscules reçoivent un angle minimal
-  // (pris sur les grosses parts) pour rester visibles sans jamais dépasser une part plus grosse.
-  const MIN_A = 0.03, FULL = 2 * Math.PI;
-  const raw = pts.map(o => (o.x.v / total) * FULL);
-  const small = raw.map(a => a < MIN_A);
-  const smallSum = small.reduce((a, b, i) => a + (b ? MIN_A : 0), 0);
-  const bigSum = raw.reduce((a, b, i) => a + (small[i] ? 0 : b), 0);
-  const kScale = bigSum > 0 ? (FULL - smallSum) / bigSum : 1;
-  let ang = -Math.PI / 2;
-  const segs = pts.map((o, i) => {
-    const frac = o.x.v / total, span = small[i] ? MIN_A : raw[i] * kScale, a0 = ang, a1 = ang + span;
-    ang = a1;
-    return { o, frac, a0, a1, mid: (a0 + a1) / 2, col: CLASS_COLORS[o.i] };
-  });
-
-  let defs = '', body = '', labels = '';
-  segs.forEach((g, i) => {
-    defs += `<linearGradient id="pg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:${g.col}"/><stop offset="1" style="stop-color:${g.col};stop-opacity:0.7"/></linearGradient>`;
-    let d;
-    if (g.frac >= 0.9995) {
-      d = `M${C - Ro},${C} A${Ro},${Ro} 0 1 1 ${C + Ro},${C} A${Ro},${Ro} 0 1 1 ${C - Ro},${C} Z M${C - ri},${C} A${ri},${ri} 0 1 0 ${C + ri},${C} A${ri},${ri} 0 1 0 ${C - ri},${C} Z`;
-    } else {
-      const s0 = g.a0 + pad / 2, e0 = g.a1 - pad / 2, large = (e0 - s0) > Math.PI ? 1 : 0;
-      const [ox0, oy0] = pt(s0, Ro), [ox1, oy1] = pt(e0, Ro), [ix1, iy1] = pt(e0, ri), [ix0, iy0] = pt(s0, ri);
-      d = `M${f(ox0)},${f(oy0)} A${Ro},${Ro} 0 ${large} 1 ${f(ox1)},${f(oy1)} L${f(ix1)},${f(iy1)} A${ri},${ri} 0 ${large} 0 ${f(ix0)},${f(iy0)} Z`;
-    }
-    body += `<path data-i="${i}" d="${d}" fill-rule="evenodd" style="fill:url(#pg${i});stroke:var(--surface);stroke-width:${sw};stroke-linejoin:round;cursor:pointer;transition:transform .22s ease, opacity .22s ease;"/>`;
-    if (g.frac >= 0.07) {
-      const [tx, ty] = pt(g.mid, (R + r) / 2);
-      labels += `<text data-l="${i}" x="${f(tx)}" y="${f(ty)}" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#fff" stroke="rgba(0,0,0,0.3)" stroke-width="3" paint-order="stroke" style="pointer-events:none;transition:transform .22s ease, opacity .22s ease;">${Math.round(g.frac * 100)}%</text>`;
-    }
-  });
-
-  const wrap = h('div', { class: 'card', style: 'padding: 18px 16px; display: flex; flex-direction: column; align-items: center;' });
-  wrap.innerHTML = `<svg viewBox="0 0 240 240" style="width: 100%; max-width: 250px; height: auto; display: block; overflow: visible;" role="img" aria-label="Répartition des actifs par classe">
-    <defs>${defs}</defs>
-    <circle cx="${C}" cy="${C}" r="${r - 4}" style="fill:var(--surface-alt)"/>
-    ${body}${labels}
-    <text id="pc-l" x="${C}" y="${C - 16}" text-anchor="middle" font-size="11" font-weight="600" style="fill:var(--muted);pointer-events:none"></text>
-    <text id="pc-v" x="${C}" y="${C + 6}" text-anchor="middle" font-size="19" font-weight="800" style="fill:var(--ink);pointer-events:none"></text>
-    <text id="pc-s" x="${C}" y="${C + 24}" text-anchor="middle" font-size="10.5" style="fill:var(--muted);pointer-events:none"></text>
-  </svg>`;
-
-  const svg = wrap.querySelector('svg');
-  const $l = svg.querySelector('#pc-l'), $v = svg.querySelector('#pc-v'), $s = svg.querySelector('#pc-s');
-  const paths = [...svg.querySelectorAll('path[data-i]')];
-  const texts = [...svg.querySelectorAll('text[data-l]')];
-
-  const select = (sel) => {
-    paths.forEach((el, i) => {
-      const g = segs[i], on = i === sel;
-      const dx = Math.cos(g.mid) * 7, dy = Math.sin(g.mid) * 7;
-      el.style.transform = on ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)` : 'none';
-      el.style.opacity = sel < 0 || on ? '1' : '0.4';
-    });
-    texts.forEach(el => {
-      const i = +el.getAttribute('data-l'), g = segs[i], on = i === sel;
-      const dx = Math.cos(g.mid) * 7, dy = Math.sin(g.mid) * 7;
-      el.style.transform = on ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)` : 'none';
-      el.style.opacity = sel < 0 || on ? '1' : '0.4';
-    });
-    if (sel < 0) {
-      $l.textContent = 'Patrimoine brut';
-      $v.textContent = E0.format(total);
-      $s.textContent = 'Touchez un segment';
-    } else {
-      const g = segs[sel];
-      $l.textContent = g.o.c;
-      $v.textContent = E0.format(g.o.x.v);
-      $s.textContent = `${PP.format(g.frac)} du total`;
-    }
-  };
-
-  let cur = -1;
-  paths.forEach((el, i) => { el.onclick = () => { cur = cur === i ? -1 : i; select(cur); }; });
-  svg.addEventListener('click', ev => { if (!ev.target.closest('path[data-i]')) { cur = -1; select(-1); } });
-  select(-1);
-
-  // Légende
-  const legend = h('div', { style: 'display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; margin-top: 14px;' },
-    ...segs.map((g, i) => h('button', {
-      style: 'display: inline-flex; align-items: center; gap: 6px; background: none; border: none; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink-secondary); cursor: pointer; padding: 2px 0;',
-      onclick: () => { cur = cur === i ? -1 : i; select(cur); }
-    },
-      h('span', { style: `width: 10px; height: 10px; border-radius: 50%; background: ${g.col}; flex: none;` }),
-      g.o.c
-    ))
-  );
-  wrap.append(legend);
-  return wrap;
-}
 
 /* ===== Historique, succès, santé financière, démarrage ===== */
 let _lastNet = null;
@@ -2986,36 +2908,6 @@ function renderLivretRate(e) {
 
 
 /* ===== Calendrier des dividendes & allocation cible ===== */
-function divCalCard() {
-  const now = new Date(), yr = now.getFullYear(), items = [];
-  allLines().forEach(l => (l.divs || []).forEach(d => items.push({ n: l.name, d: new Date(d.d), amt: d.amt })));
-  if (!items.length) return null;
-  // Janvier → décembre de l'année en cours : réel jusqu'au mois courant, estimé (d'après l'an dernier) ensuite
-  const mo = []; for (let i = 0; i < 12; i++) mo.push({ m: new Date(yr, i, 1), v: 0, est: i > now.getMonth() });
-  items.forEach(x => {
-    const k = mo.find(o => o.m.getMonth() === x.d.getMonth() && ((!o.est && x.d.getFullYear() === yr) || (o.est && x.d.getFullYear() === yr - 1)));
-    if (k) k.v += x.amt;
-  });
-  const W = 320, H = 64, mx = Math.max(...mo.map(o => o.v), 1), bw = W / 12;
-  const bars = mo.map((o, i) => { const bh = o.v / mx * H; return `<rect x="${(i * bw + 3).toFixed(1)}" y="${(H - bh).toFixed(1)}" width="${(bw - 6).toFixed(1)}" height="${Math.max(bh, o.v > 0 ? 2 : 0).toFixed(1)}" rx="3" style="fill:${o.v > 0 ? 'var(--up)' : 'var(--surface-alt)'}" fill-opacity="${o.est && o.v > 0 ? 0.4 : 1}"/><text x="${(i * bw + bw / 2).toFixed(1)}" y="${H + 13}" text-anchor="middle" font-size="9.5" font-weight="600" style="fill:var(--muted)">${MONTH_NAMES[i][0]}</text>`; }).join('');
-  const g = h('div'); g.innerHTML = `<svg viewBox="0 0 ${W} ${H + 18}" width="100%" style="display:block;" role="img" aria-label="Dividendes par mois, de janvier à décembre">${bars}</svg>`;
-  const lim = now.getTime() + 365 * 864e5;
-  if (!mo.some(o => o.v > 0) && !items.some(x => { const d2 = new Date(x.d.getFullYear() + 1, x.d.getMonth(), x.d.getDate()); return d2 > now && d2.getTime() <= lim; }))
-    return h('div', null, h('div', { class: 'section-head' }, h('div', { class: 'section-title' }, getIcon('calendar', 15), 'Calendrier des dividendes')),
-      h('div', { class: 'card', style: 'padding: 14px 16px; font-size: 13.5px; color: var(--muted);' }, `Aucun dividende reçu ni attendu en ${yr} pour l’instant. Ajoutez-les sur la page de chaque action quand ils sont versés.`));
-  const next = items.map(x => ({ ...x, d2: new Date(x.d.getFullYear() + 1, x.d.getMonth(), x.d.getDate()) })).filter(x => x.d2 > now && x.d2.getTime() <= lim).sort((p, q) => p.d2 - q.d2).slice(0, 5);
-  return h('div', null,
-    h('div', { class: 'section-head' }, h('div', { class: 'section-title' }, getIcon('calendar', 15), 'Calendrier des dividendes')),
-    h('div', { class: 'card', style: 'padding: 14px 16px;' },
-      h('div', { style: 'font-size: 11.5px; color: var(--muted); margin-bottom: 6px;' }, `${yr} · barres pâles : estimé d’après l’an dernier`),
-      g,
-      next.length ? h('div', { style: 'margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px;' },
-        h('div', { style: 'font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px;' }, 'À venir (estimé d’après l’an dernier)'),
-        ...next.map(x => h('div', { style: 'display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 13px;' },
-          h('span', { style: 'min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;' }, `${x.n} · ${x.d2.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`),
-          h('span', { class: 'num up', style: 'font-weight: 700; flex: none;' }, `≈ ${E0.format(x.amt)}`)))) : null)
-  );
-}
 
 
 /* ===== Encadrés de l'accueil, réglables dans les Réglages (roue crantée) ===== */
@@ -8812,18 +8704,11 @@ function nRow(o) {
 }
 const nDetail = (t, s, href) => h('button', { class: 'n-detail', onclick: () => go(href) }, h('div', { class: 'n-tt' }, h('b', null, t), h('span', null, s)), getIcon('chevron-right', 16));
 const nBack = (href, label) => h('button', { class: 'n-back', onclick: () => go(href) }, getIcon('chevron-left', 15), label);
-const legendH = items => `<div class="n-lg">${items.map(([k, c]) => `<span><i style="background:${c}"></i>${escH(k)}</span>`).join('')}</div>`;
 const chartCard = (title, html, take) => { const d = h('div', { class: 'n-ch' }); d.innerHTML = `<div class="n-ch-t">${escH(title)}</div>${html}${take ? `<div class="n-ch-k">${escH(take)}</div>` : ''}`; return d; };
 
 function hbarsH(rows, col) {
   const max = Math.max(1, ...rows.map(r => Math.abs(r[1])));
   return `<div class="n-hb">${rows.map(([l, v, sub, c, txt]) => `<div><span>${escH(l)}${sub ? `<em>${escH(sub)}</em>` : ''}</span><i style="width:${Math.max(2, Math.abs(v) / max * 100).toFixed(1)}%;background:${c || col}"></i><b>${txt || sE(v)}</b></div>`).join('')}</div>`;
-}
-function donutH(parts, size) {
-  let off = 0, o = '';
-  const tot = parts.reduce((t, p) => t + p[0], 0) || 1;
-  parts.forEach(([v, c]) => { const p = v / tot * 100; if (p > 0) o += `<circle cx="21" cy="21" r="15.9" fill="none" stroke="${c}" stroke-width="6" stroke-dasharray="${p.toFixed(2)} ${(100 - p).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`; off += p; });
-  return `<svg viewBox="0 0 42 42" width="${size}" height="${size}" style="transform:rotate(-90deg);flex:none">${o || '<circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--surface-alt)" stroke-width="6"/>'}</svg>`;
 }
 
 /* ---------- Chiffres partagés ---------- */
@@ -8918,29 +8803,14 @@ function monthPlan() {
     out.push({ logo: logoOf(b), t: 'Acheter ' + b.name, s: `${envN(b.env)} · ${nE(b.amt)}${qtxt}${b.m < M ? ` · prévu en ${MONTHS_L[b.m]}` : ''}`, fn: () => openExecuteBuyModal(b) });
   });
   pendProv(Y).forEach(({ p, m }) => out.push({ t: `Mettre de côté ${nE(p.amt)}`, s: `${envN(p.env)} · ${p.name}${m < M ? ` · ${MONTHS_L[m]}` : ''}`, fn: () => applyProv(p, m, Y) }));
-  staleEnvs().forEach(({ e, mo }) => out.push({ t: `Mettre à jour ${e.name}`, s: `Solde non actualisé depuis ${mo} mois · 2 min`, fn: () => go('#/e/' + e.id), btn: 'Mettre à jour', col: 'var(--ch2)', cl: 'var(--ch2-l)' }));
+  // v77 : provision des grosses dépenses et virements libres (compte joint…), à cocher chaque mois
+  const dn = (S.mDone || {})[ymKey()] || {}, ann = annMonthly(getBudget());
+  if (ann > 0) out.push({ op: 1, done: !!dn.ann, t: `Provisionner ${nE(ann)}`, s: 'pour les grosses dépenses de l’année', fn: () => toggleOp('ann') });
+  (S.mOps || []).forEach(o => out.push({ op: 1, done: !!dn[o.id], t: `${o.name} · ${nE(o.amt)}`, s: o.to ? 'vers ' + o.to : 'virement mensuel', fn: () => toggleOp(o.id) }));
+  staleEnvs().forEach(({ e, mo }) => out.push({ maj: 1, t: `Mettre à jour ${e.name}`, s: `Solde non actualisé depuis ${mo} mois · 2 min`, fn: () => go('#/e/' + e.id), btn: 'Mettre à jour', col: 'var(--ch2)', cl: 'var(--ch2-l)' }));
   return out;
 }
 function M_Q(sym) { const x = M.q ? M.q[sym] : null; if (!x || x.price == null) return null; const r = x.currency === 'EUR' ? 1 : (M.fx || {})[x.currency]; return r ? x.price * r : null; }
-// Ce qui a fait bouger le patrimoine entre deux dates
-function moveParts(t0, t1) {
-  const ref = histAt(t0), end = t1 >= Date.now() - 864e5 ? { v: keyFigures().net } : histAt(t1);
-  if (!ref || !end) return null;
-  const delta = end.v - ref.v, from = new Date(t0), to = new Date(t1);
-  let save_ = 0;
-  for (const y in (S.st || {})) {
-    const T = S.st[y];
-    T.b.forEach(b => { if (b.done && b.done.t && b.done.t > t0 && b.done.t <= t1) save_ += b.done.e || b.amt; });
-    for (const m in T.pd) { const d = new Date(+y, +m, 15).getTime(); if (d > t0 && d <= t1) (T.pd[m] || []).forEach(id => { const p = T.p.find(x => x.id === id); if (p) save_ += p.amt; }); }
-  }
-  const sinceD = from.toISOString().slice(0, 10), toD = to.toISOString().slice(0, 10);
-  const days = (t1 - t0) / 864e5, P = passiveData();
-  const inc = allLines().reduce((t, l) => t + (l.divs || []).filter(d => d.d > sinceD && d.d <= toD).reduce((q, d) => q + d.amt, 0), 0) + P.interest * days / 365;
-  const fee = -sums(S.envs).f * days / 365;
-  const jumps = histJumps().filter(j => { const d = new Date(j.date).getTime(); return d > t0 && d <= t1; }).reduce((t, j) => t + j.d, 0);
-  const mk = delta - save_ - inc - fee - jumps;
-  return { start: ref.v, end: end.v, delta, save: save_, mk, inc, fee, jumps };
-}
 
 /* ---------- Feuille « En savoir plus » ---------- */
 function openSheet(t, lead, body, detail) {
@@ -8980,27 +8850,7 @@ function leakData() {
   if (K.sm.t > 0.5) out.push({ ico: '§', t: 'Impôts si vous vendiez', s: 'sur vos plus-values, à ce jour', v: K.sm.t, hb: ['Impôts', 'si vous vendiez'] });
   return { items: out.sort((x, y) => y.v - x.v), tot: out.reduce((t, x) => t + x.v, 0), K };
 }
-function passiveBarsH(P) {
-  const W = 320, H = 130, step = W / 12, bw = 16, it = P.interest / 12, max = Math.max(1, ...P.months.map(d => d + it)), k = (H - 30) / max;
-  let o = '';
-  P.months.forEach((d, i) => {
-    const x = i * step + (step - bw) / 2, b = H - 18, m = (P.m0 + i) % 12;
-    o += `<rect x="${x}" y="${(b - it * k).toFixed(1)}" width="${bw}" height="${(it * k).toFixed(1)}" rx="3" fill="var(--ch4)" opacity=".5"/>`;
-    if (d > 0) o += `<rect x="${x}" y="${(b - it * k - d * k).toFixed(1)}" width="${bw}" height="${(d * k).toFixed(1)}" rx="3" fill="var(--up)"/>`;
-    o += `<text x="${x + bw / 2}" y="${H - 4}" text-anchor="middle" class="n-sv-l">${MONTHS_S[m]}</text>`;
-  });
-  return `<svg viewBox="0 0 ${W} ${H}" class="n-sv">${o}</svg>${legendH([['Dividendes reçus', 'var(--up)'], ['Intérêts estimés', 'color-mix(in srgb, var(--ch4) 50%, transparent)']])}`;
-}
 
-// Diagramme de flux d'origine (écran Budget) : revenus → catégories → postes, provisions et épargne libre
-function budgetSankey(B, K) {
-  const T = (S.st || {})[nowYear()], prov = provMonthly();
-  const groups = Object.values(B.groups).map(g => ({ name: g.name, amt: totalGroupSpend(g), col: g.color, items: (g.items || []).map(it => ({ name: it.name, amt: it.amt || 0 })) }));
-  const ann = annMonthly(B);
-  if (ann > 0) groups.push({ name: 'Grosses dépenses', amt: ann, col: 'var(--c4)', items: (B.annualBills || []).map(b => ({ name: b.name, amt: b.amt / 12 })) });
-  if (prov > 0) groups.push({ name: 'Mises de côté', amt: prov, col: 'var(--c3)', items: T ? T.p.map(p => ({ name: p.name, amt: p.amt })) : [] });
-  return sankey({ rev: B.rev, groups, free: Math.max(0, K.cap) });
-}
 
 /* ---------- Feuilles ---------- */
 
@@ -9018,26 +8868,6 @@ function sheetHealth() {
       h('div', { class: 'n-ch-k' }, 'Touchez un indicateur pour savoir comment il est calculé.'))
   ]);
 }
-function sheetAlloc() {
-  const a = agg(allLines()), T = S.target || {}, cs = CLASSES.map(c => ({ c, v: agg(classEnvs(c).flatMap(e => e.lines)).v })).filter(o => o.v > 0 || T[o.c] != null);
-  const hasT = CLASSES.some(c => T[c] != null);
-  const Y = nowYear(), M = nowMonth(), buys = getStrategy(Y).b.filter(b => b.m === M);
-  const byC = {}; buys.forEach(b => { const e = S.envs.find(x => x.id === b.env); const c = e ? TYPES[e.type].c : 'Autres'; byC[c] = (byC[c] || 0) + b.amt; });
-  const bt = Object.values(byC).reduce((t, v) => t + v, 0);
-  openSheet('Votre répartition', hasT ? 'Où vous êtes, où vous voulez aller' : 'Comment votre argent est réparti', [
-    chartCard(hasT ? 'Aujourd’hui et votre objectif' : 'Aujourd’hui',
-      `<div class="n-dns"><div class="n-dn">${donutH(cs.map(o => [o.v, KCOL[o.c]]), 104)}<span>Aujourd’hui</span></div>${hasT ? `<b>→</b><div class="n-dn">${donutH(cs.map(o => [T[o.c] || 0, KCOL[o.c]]), 104)}<span>Votre objectif</span></div>` : ''}</div>${legendH(cs.map(o => [o.c, KCOL[o.c]]))}`,
-      hasT ? (() => { const g = cs.map(o => ({ c: o.c, d: o.v / a.v * 100 - (T[o.c] || 0) })).sort((x, y) => y.d - x.d); return g[0].d > 5 ? `Trop de ${g[0].c.toLowerCase()}${g[g.length - 1].d < -5 ? `, pas assez de ${g[g.length - 1].c.toLowerCase()}` : ''} par rapport à votre objectif.` : 'Vous êtes proche de votre objectif.'; })() : null),
-    bt > 0 ? chartCard(`Vos ${nE(bt)} de ce mois iraient…`, `<div class="n-split">${Object.entries(byC).map(([c, v]) => `<i style="flex:${v};background:${KCOL[c]}">${v / bt > .45 ? nE(v) + ' ' + escH(c) : ''}</i>`).join('')}</div>${legendH(Object.entries(byC).map(([c, v]) => [`${c} ${nE(v)}`, KCOL[c]]))}`, 'Orienter vos achats suffit à vous rapprocher de votre objectif, sans rien vendre.') : null
-  ], ['Modifier ma répartition visée', '#/a/t']);
-}
-function sheetLeaks() {
-  const L = leakData();
-  openSheet(sbT('Ce qui fait fondre votre snowball'), L.tot > 0 ? `− ${kE(L.tot)} sur 20 ans` : null, [
-    L.items.length ? chartCard('Les fuites, de la plus grosse à la plus petite', hbarsH(L.items.map(x => [x.hb[0], -x.v, x.hb[1], 'var(--down)', '− ' + kE(x.v)]), 'var(--down)'), L.items.some(x => x.ico === '%') ? 'Les frais : la fuite la plus facile à réduire.' : null) : null,
-    nNote('Hypothèse : 4 % par an si l’argent était placé. Repères pédagogiques, pas des conseils en investissement.')
-  ], ['Tout le détail des frais et impôts', '#/n/d']);
-}
 function sheetBudget() {
   const B = getBudget(), groups = Object.values(B.groups).map(g => [g.name, totalGroupSpend(g)]).filter(g => g[1] > 0).sort((x, y) => y[1] - x[1]);
   const bills = (B.annualBills || []);
@@ -9047,13 +8877,6 @@ function sheetBudget() {
     groups.length ? chartCard('Chaque mois, par poste', hbarsH(groups.map(g => [g[0], g[1], null, 'var(--ch2)', nE(g[1])])), `${groups[0][0]} : le plus gros poste.`) : nNote('Aucune dépense renseignée pour l’instant.'),
     bills.length ? chartCard('Les grosses dépenses de l’année', `<svg viewBox="0 0 ${W} ${H}" class="n-sv">${cols}</svg>`, bills.map(b => `${b.name} en ${MONTHS_L[b.dueMonth || 0]}`).join(' · ')) : null
   ], ['Tout le détail du budget', '#/u']);
-}
-function sheetPassive() {
-  const P = passiveData();
-  openSheet(sbT('Ce que votre snowball vous rapporte'), `${sE(P.tot)} sur 12 mois`, [
-    chartCard('Mois par mois', passiveBarsH(P), P.div > 0 ? `Le plus gros mois : ${MONTHS_L[(P.m0 + P.months.indexOf(Math.max(...P.months))) % 12]}.` : null),
-    P.payers.length ? chartCard('Qui vous paie', hbarsH(P.payers.slice(0, 6).map(p => [p.k, p.v, p.s, 'var(--up)'])), null) : null
-  ]);
 }
 
 /* ---------- Courbe d'évolution de l'Accueil (total ou par classe d'actifs) ---------- */
@@ -9113,6 +8936,243 @@ function heroChart() {
 
 
 /* ---------- ACCUEIL ---------- */
+/* ---------- v77 : les classes d'actifs, leur raison d'être et leur horizon ---------- */
+const RC = [
+  { k: 'bourse', n: 'Bourse', types: ['pea', 'cto'], c: '#6366F1', ic: 'trending-up', old: 'Bourse', why: 'Faire grossir votre argent sur le long terme.', hz: 'Long terme · 8 ans et plus' },
+  { k: 'av', n: 'Assurance vie', types: ['av'], c: '#0EA5E9', ic: 'shield', old: 'Épargne', why: 'Vos projets à moyen terme, et la transmission.', hz: 'Moyen terme · 4 à 8 ans' },
+  { k: 'crypto', n: 'Crypto', types: ['crypto'], c: '#F59E0B', ic: 'zap', old: 'Crypto', why: 'Une petite part dynamique, très volatile.', hz: 'Long terme · part limitée' },
+  { k: 'es', n: 'Épargne salariale', types: ['es'], c: '#EC4899', ic: 'briefcase', old: 'Épargne', why: 'Épargne bloquée, souvent complétée par l’employeur.', hz: 'Bloquée · 5 ans ou retraite' },
+  { k: 'secu', n: 'Épargne de sécurité', types: ['la', 'lj'], c: '#16A34A', ic: 'lock', old: 'Épargne', why: 'Les imprévus : disponible tout de suite, sans risque.', hz: 'Court terme · immédiat' },
+  { k: 'immo', n: 'Immobilier', types: ['im', 'cf'], c: '#8B5CF6', ic: 'home', old: 'Immobilier', why: 'Se loger ou louer.', hz: 'Long terme · long à vendre' },
+  { k: 'autres', n: 'Autres', types: ['au'], c: '#94A3B8', ic: 'box', old: 'Autres', why: 'Or, objets de valeur, autres actifs.', hz: 'Variable' }];
+const rcOf = e => RC.find(c => c.types.includes(e.type)) || RC[RC.length - 1];
+const isMk = e => !!(TYPES[e.type].m || TYPES[e.type].mx); // placements dont la valeur bouge (Bourse, crypto, AV, épargne salariale)
+// Les classes que vous possédez (l'immobilier n'apparaît que si vous en avez)
+function rcClasses() {
+  return RC.map(c => { const es = S.envs.filter(e => c.types.includes(e.type)), x = agg(es.flatMap(e => e.lines)), y = agg(es.filter(isMk).flatMap(e => e.lines));
+    return Object.assign({}, c, { es, v: x.v, cost: y.c, gain: y.v - y.c }); }).filter(c => c.es.length);
+}
+const rcIcon = (c, sz = 36) => h('span', { class: 'n-rc', style: `--rc: ${c.c}; width: ${sz}px; height: ${sz}px;` }, getIcon(c.ic, Math.round(sz * .48)));
+// Plus-values latentes de vos placements (hors livrets et immobilier)
+function latentGain() { const x = agg(S.envs.filter(isMk).flatMap(e => e.lines)); return { g: x.v - x.c, c: x.c, p: x.c > 0 ? (x.v - x.c) / x.c : null }; }
+
+/* ---------- Prochaines disponibilités, compte par compte ---------- */
+const openDateOf = e => { const o = (prof().open || {})[e.id]; if (!o) return null; const [y, m] = o.split('-').map(Number); return y ? new Date(y, (m || 1) - 1, 1) : null; };
+const addYrs = (d, n) => new Date(d.getFullYear() + n, d.getMonth(), 1);
+const fmtMY = d => `${MONTHS_L[d.getMonth()]} ${d.getFullYear()}`;
+const NEVER = new Date(2100, 0, 1);
+function availabilities() {
+  const now = new Date(), out = [];
+  S.envs.forEach(e => { const d = openDateOf(e), v = agg(e.lines).v; if (!v) return;
+    if (TYPES[e.type].nc) out.push({ e, when: 0, t: 'Disponible tout de suite', s: 'sans impôt' });
+    else if (e.type === 'pea') out.push(d && addYrs(d, 5) > now ? { e, when: addYrs(d, 5), t: `Sans impôt sur le revenu en ${fmtMY(addYrs(d, 5))}`, s: 'avant : un retrait ferme le PEA' } : { e, when: 0, t: 'Disponible', s: d ? 'plus de 5 ans : seuls les prélèvements sociaux' : 'date d’ouverture inconnue' });
+    else if (e.type === 'av') out.push(d && addYrs(d, 8) > now ? { e, when: addYrs(d, 8), t: `Fiscalité allégée en ${fmtMY(addYrs(d, 8))}`, s: 'disponible avant, mais plus imposé' } : { e, when: 0, t: 'Disponible', s: d ? 'plus de 8 ans : abattement chaque année' : 'date d’ouverture inconnue' });
+    else if (e.type === 'es') out.push(e.plan === 'per' ? { e, when: NEVER, t: 'À la retraite', s: 'sauf achat de la résidence principale' } : { e, when: d ? addYrs(d, 5) : NEVER, t: d ? `Débloqué en ${fmtMY(addYrs(d, 5))}` : 'Bloqué 5 ans', s: d ? 'PEE : 5 ans après le versement' : 'date du premier versement inconnue' });
+    else if (e.type === 'im' || e.type === 'cf') out.push({ e, when: NEVER, t: 'Long à vendre', s: 'plusieurs mois' });
+    else out.push({ e, when: 0, t: 'Disponible', s: e.type === 'cto' || e.type === 'crypto' ? 'gains imposés à 31,4 %' : '' }); });
+  return out.sort((a, b) => (a.when || 0) - (b.when || 0));
+}
+function availCard() {
+  const av = availabilities(), now = new Date(), cash = av.filter(a => TYPES[a.e.type].nc).reduce((t, a) => t + agg(a.e.lines).v, 0);
+  const soon = av.filter(a => a.when && a.when > now && a.when < NEVER).slice(0, 3);
+  const noDate = S.envs.filter(e => ['pea', 'av', 'es'].includes(e.type) && e.plan !== 'per' && !openDateOf(e) && agg(e.lines).v > 0);
+  if (!cash && !soon.length && !noDate.length) return null;
+  return nTight(
+    cash > 0 ? nRow({ lead: rcIcon(RC[4]), t: 'Disponible tout de suite', s: 'vos livrets, sans impôt', v: nE(cash) }) : null,
+    ...soon.map(a => nRow({ lead: rcIcon(rcOf(a.e)), t: a.e.name, s: a.t, v: nE(agg(a.e.lines).v), onclick: () => go('#/e/' + a.e.id) })),
+    noDate.length ? nRow({ lead: h('span', { class: 'n-acc-i' }, getIcon('calendar', 17)), t: 'Ajoutez les dates d’ouverture', s: `${noDate.map(e => e.name).join(', ')} : pour savoir quand l’argent sera disponible ou moins imposé`, onclick: () => openProfileModal() }) : null);
+}
+function sheetClass(c) {
+  const av = availabilities();
+  openSheet(c.n, c.why, [
+    h('div', { class: 'n-card', style: 'margin-top: 12px;' }, h('div', { class: 'n-rc-h' }, rcIcon(c, 42), h('div', null, h('div', { class: 'n-big num', style: 'font-size: 28px;' }, nE(c.v)), h('span', { class: 'n-pill', style: `--cc: ${c.c}; --cl: color-mix(in srgb, ${c.c} 13%, transparent); cursor: default;` }, c.hz))),
+      c.cost > 0 ? h('div', { class: 'n-kv' }, h('div', null, h('span', null, 'Plus-values latentes'), h('b', { class: 'num ' + (c.gain >= 0 ? 'n-pos' : 'n-neg') }, sE(c.gain)))) : null),
+    nTight(...c.es.map(e => { const a = agg(e.lines), d = av.find(x => x.e === e);
+      return nRow({ lead: bankLogo(e, 36) || rcIcon(c), t: e.name, s: d ? d.t + (d.s ? ' · ' + d.s : '') : e.bank || '', v: nE(a.v), onclick: () => { $('#modal-root').innerHTML = ''; go('#/e/' + e.id); } }); }))]);
+}
+
+/* ---------- Répartition cible par classe (pas de 5 %) ---------- */
+// Reprend l'ancienne cible (Bourse, Épargne…) si elle existe : la part « Épargne » est répartie au prorata
+function rcTarget() {
+  if (S.tgt) return S.tgt;
+  const T = S.target || {}; if (!CLASSES.some(c => T[c] != null)) return null;
+  const cl = rcClasses(), ep = cl.filter(c => c.old === 'Épargne'), epT = ep.reduce((s, c) => s + c.v, 0), t = {};
+  cl.forEach(c => { t[c.k] = c.old === 'Épargne' ? (epT ? Math.round((T['Épargne'] || 0) * c.v / epT / 5) * 5 : 0) : Math.round((T[c.old] || 0) / 5) * 5; });
+  return t;
+}
+function asIsCard() {
+  const cl = rcClasses(), T = rcTarget(), tot = cl.reduce((t, c) => t + c.v, 0) || 1;
+  const bar = parts => h('div', { class: 'n-bar2' }, ...parts.filter(p => p[0] > 0).map(([v, c]) => h('i', { style: `flex: ${v}; background: ${c};` })));
+  const gaps = T ? cl.map(c => ({ c, cur: c.v / tot * 100, t: T[c.k] || 0 })) : [];
+  const need = gaps.slice().sort((a, b) => (b.t - b.cur) - (a.t - a.cur))[0];
+  return nCard(
+    h('div', { class: 'n-asis' }, h('span', null, 'Aujourd’hui'), bar(cl.map(c => [c.v, c.c])), h('span', null, 'Ma cible'),
+      T ? bar(cl.map(c => [T[c.k] || 0, c.c])) : h('button', { class: 'n-pill', style: 'justify-self: start;', onclick: openRcTargetModal }, 'Fixer ma cible')),
+    h('div', { class: 'n-lg' }, ...cl.map(c => h('span', null, h('i', { style: `background: ${c.c};` }), c.n))),
+    T ? h('div', { class: 'n-gaps' }, ...gaps.map(({ c, cur, t }) => { const d = t - cur;
+      return h('div', null, h('span', null, h('i', { style: `background: ${c.c};` }), c.n), h('small', { class: 'num' }, `${Math.round(cur)} % → ${t} %`),
+        Math.abs(d) < 3 ? h('b', { style: 'color: var(--up);' }, 'OK') : d > 0 ? h('b', { style: 'color: var(--ch1);' }, `+ ${nE(d / 100 * tot)}`) : h('b', { style: 'color: var(--warn);' }, `${Math.round(-d)} % de trop`)); })) : null,
+    T ? h('div', { class: 'n-buy' }, ...(need && need.t - need.cur >= 3 ? ['Orientez vos prochains achats vers ', h('b', null, need.c.n), ' pour vous rapprocher de votre cible, sans rien vendre.'] : ['Votre répartition est proche de votre cible.']))
+      : nSub('La part que vous visez pour chaque classe, par pas de 5 %. snowball vous dira où placer vos prochains achats.'));
+}
+function openRcTargetModal() {
+  const cl = rcClasses(), T = Object.assign({}, rcTarget() || {}), tot = h('div', { class: 'n-tg-tot' }), list = h('div', { class: 'full-col' });
+  const sum = () => cl.reduce((t, c) => t + (T[c.k] || 0), 0);
+  const draw = () => { const s = sum(); tot.className = 'n-tg-tot ' + (s === 100 ? 'ok' : 'off'); tot.textContent = s === 100 ? 'Total : 100 % ✓' : s < 100 ? `Total : ${s} % · il reste ${100 - s} % à répartir` : `Total : ${s} % · ${s - 100} % de trop`;
+    list.replaceChildren(...cl.map(c => h('div', { class: 'n-step-r' }, rcIcon(c, 32), h('div', { class: 'n-tt' }, h('b', null, c.n), h('span', null, c.hz)),
+      h('span', { class: 'n-step' }, h('button', { 'aria-label': 'Moins ' + c.n, onclick: () => { T[c.k] = Math.max(0, (T[c.k] || 0) - 5); draw(); } }, '−'), h('b', { class: 'num' }, `${T[c.k] || 0} %`),
+        h('button', { 'aria-label': 'Plus ' + c.n, onclick: () => { T[c.k] = Math.min(100, (T[c.k] || 0) + 5); draw(); } }, '+'))))); };
+  draw();
+  formModal('Ma répartition cible', [h('p', { class: 'n-sub full-col', style: 'margin: 0;' }, 'La part que vous visez pour chaque classe. Le total doit faire 100 %.'), list, h('div', { class: 'full-col' }, tot)], 'Enregistrer', () => {
+    if (sum() !== 100) { toast('Le total doit faire 100 %', 'warn'); return false; }
+    S.tgt = T; S.target = {}; cl.forEach(c => { S.target[c.old] = (S.target[c.old] || 0) + (T[c.k] || 0); });
+    save(); toast('Répartition cible enregistrée');
+  });
+}
+
+/* ---------- Fenêtre de saisie simple ---------- */
+const fGroup = (label, el, full) => h('div', { class: 'form-group' + (full ? ' full-col' : '') }, h('label', { class: 'form-label' }, label), el);
+function formModal(title, fields, okLabel, onOk, onDel) {
+  const root = $('#modal-root'), close = () => { root.innerHTML = ''; };
+  const modal = h('div', { class: 'modal-overlay', onclick: ev => { if (ev.target === modal) close(); } },
+    h('div', { class: 'modal-sheet', style: 'max-width: 480px;' },
+      h('div', { class: 'modal-header' }, h('div', { class: 'modal-title' }, title), h('button', { class: 'btn-icon-only', 'aria-label': 'Fermer', onclick: close }, getIcon('x', 16))),
+      h('div', { class: 'modal-body form-grid' }, ...fields),
+      h('div', { class: 'modal-footer' },
+        onDel ? h('button', { class: 'btn btn-secondary', onclick: () => { onDel(); close(); render(); } }, 'Supprimer') : h('button', { class: 'btn btn-secondary', onclick: close }, 'Annuler'),
+        h('button', { class: 'btn btn-primary', onclick: () => { if (onOk() !== false) { close(); render(); } } }, okLabel))));
+  root.replaceChildren(modal);
+}
+
+/* ---------- Notre stratégie : les convictions gravées ---------- */
+const CONV_DEF = ['On investit chaque mois, quoi qu’il arrive sur les marchés.', 'On garde 6 mois de dépenses de côté pour les imprévus.', 'On privilégie des placements simples et peu chers (ETF monde).', 'On ne vend pas dans la panique.'];
+function convCard() {
+  const conv = S.conv || CONV_DEF;
+  return nCard(h('ol', { class: 'n-conv' }, ...conv.map(t => h('li', null, t))),
+    !S.conv ? nSub('Exemple : écrivez vos propres règles, celles que vous voulez respecter quoi qu’il arrive.') : null);
+}
+function openConvModal() {
+  const list = (S.conv || CONV_DEF).slice(), body = h('div', { class: 'full-col' });
+  const draw = () => body.replaceChildren(...list.map((t, i) => h('div', { class: 'n-conv-in' },
+    h('textarea', { rows: 2, 'aria-label': 'Conviction ' + (i + 1), oninput: ev => { list[i] = ev.target.value; } }, t),
+    h('button', { class: 'btn-icon-only', 'aria-label': 'Retirer', onclick: () => { list.splice(i, 1); draw(); } }, getIcon('x', 14)))),
+    h('button', { class: 'n-pill', onclick: () => { list.push(''); draw(); } }, '+ Ajouter une conviction'));
+  draw();
+  formModal('Notre stratégie', [h('p', { class: 'n-sub full-col', style: 'margin: 0;' }, 'Vos règles d’investissement, gravées ici pour ne pas les oublier dans les moments de doute.'), body], 'Enregistrer', () => {
+    S.conv = list.map(t => t.trim()).filter(Boolean); save(); toast('Stratégie enregistrée');
+  });
+}
+
+/* ---------- Opérations du mois : virements libres (compte joint…) et provision des grosses dépenses ---------- */
+const ymKey = () => `${nowYear()}-${String(nowMonth() + 1).padStart(2, '0')}`;
+function toggleOp(id) { S.mDone = S.mDone || {}; const d = S.mDone[ymKey()] = S.mDone[ymKey()] || {}; d[id] = !d[id]; save(); render(); }
+function openOpModal(o) {
+  const nm = h('input', { type: 'text', placeholder: 'ex. Virement compte joint', value: o ? o.name : '' }), am = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'ex. 400', value: o ? String(o.amt).replace('.', ',') : '' }), to = h('input', { type: 'text', placeholder: 'ex. Compte joint', value: o ? o.to || '' : '' });
+  formModal(o ? 'Modifier le virement' : 'Nouveau virement mensuel', [h('p', { class: 'n-sub full-col', style: 'margin: 0;' }, 'Un virement à faire chaque mois : compte joint, épargne des enfants, don… snowball vous le rappelle.'), fGroup('Intitulé', nm, 1), fGroup('Montant par mois (€)', am), fGroup('Vers', to)], 'Enregistrer', () => {
+    const a = pf(am.value), n = nm.value.trim(); if (!n || !(a > 0)) { toast('Indiquez un intitulé et un montant', 'warn'); return false; }
+    S.mOps = S.mOps || []; if (o) Object.assign(o, { name: n, amt: a, to: to.value.trim() }); else S.mOps.push({ id: uid(), name: n, amt: a, to: to.value.trim() });
+    save(); toast('Virement enregistré');
+  }, o ? () => { S.mOps = (S.mOps || []).filter(x => x !== o); save(); } : null);
+}
+function openAddOpMenu() {
+  const Y = nowYear(), pick = fn => () => { $('#modal-root').innerHTML = ''; fn(); };
+  openSheet('Ajouter une opération', 'Elle reviendra chaque mois dans votre liste.', [nTight(
+    nRow({ lead: h('span', { class: 'n-acc-i' }, getIcon('trending-up', 17)), t: 'Un achat en Bourse', s: 'action, ETF, crypto', onclick: pick(() => openAddBuyModal(Y)) }),
+    nRow({ lead: h('span', { class: 'n-acc-i' }, getIcon('wallet', 17)), t: 'Un virement vers un livret', s: 'Livret A, LDDS…', onclick: pick(() => openAddProvModal(Y)) }),
+    nRow({ lead: h('span', { class: 'n-acc-i' }, getIcon('link', 17)), t: 'Un autre virement', s: 'compte joint, épargne des enfants…', onclick: pick(() => openOpModal()) }))]);
+}
+// Une ligne « à faire » (Accueil et Mon plan)
+function todoRow(x, undo) {
+  return h('div', { class: 'n-todo' + (x.done ? ' done' : ''), style: `--cc: ${x.col || 'var(--ch4)'};` },
+    x.logo ? h('span', { class: 'n-todo-lg' }, lineLogo(x.logo, 36), x.done ? h('i', null, getIcon('check', 10)) : null) : h('span', { class: 'n-ck' }, x.done ? '✓' : ''),
+    h('div', { class: 'n-tt' }, h('b', null, x.t), h('span', null, x.s)),
+    x.fn && !x.done ? h('button', { class: 'n-pill', style: `--cc: ${x.col || 'var(--ch4)'}; --cl: ${x.cl || 'var(--ch4-l)'};`, onclick: x.fn }, x.btn || 'Valider')
+      : x.fn && undo ? h('button', { class: 'n-pill', onclick: x.fn }, 'Annuler') : null);
+}
+
+/* ---------- Frais : placements, crédits, banque, impôts ---------- */
+const loansAll = () => [...propertyLines().filter(x => x.l.loan && x.l.loan.amt > 0 && !x.l.loan.partial).map(x => ({ L: x.l.loan, name: x.l.name })), ...loansList().filter(L => L.amt > 0 && !L.partial).map(L => ({ L, name: L.name || loanKind(L.kind)[2] }))];
+function loanCostOver(L, months) { const c = loanCalc(L); let int = 0; for (let m = c.k; m < Math.min(c.n, c.k + months); m++) int += c.crdAt(m) * c.i; return { int, ins: (L.ins || 0) * Math.max(0, Math.min(months, c.n - c.k)) }; }
+function feeData() {
+  const K = keyFigures(), finV = agg(S.envs.filter(e => !['im', 'cf'].includes(e.type)).flatMap(e => e.lines)).v, mgmt = K.sm.f, rate = finV > 0 ? mgmt / finV : 0;
+  const m = getStrategy(nowYear()).b.reduce((t, b) => t + b.amt, 0) / 12;
+  const items = Object.values(K.B.groups).flatMap(g => g.items || []);
+  const bank = items.filter(i => /banque|bancaire|carte|tenue de compte/i.test(i.name)).reduce((t, i) => t + (i.amt || 0), 0) * 12;
+  const tax = items.filter(i => /imp[oô]t|taxe/i.test(i.name)).reduce((t, i) => t + (i.amt || 0), 0) * 12;
+  const ord = allLines().reduce((t, l) => t + (l.ordFee || 0), 0), LS = loansAll();
+  const over = years => { let mg = 0; for (let y = 0; y < years; y++) mg += fvCalc(finV, m, 0.04, y) * rate;
+    const lo = LS.reduce((t, { L }) => { const x = loanCostOver(L, years * 12); return { int: t.int + x.int, ins: t.ins + x.ins }; }, { int: 0, ins: 0 });
+    return { mg, int: lo.int, ins: lo.ins, bank: bank * years, tax: tax * years, tot: mg + lo.int + lo.ins + (bank + tax) * years }; };
+  return { rate, bank, tax, ord, latent: K.sm.t, y1: over(1), y5: over(5), y10: over(10), y20: over(20) };
+}
+function feesCard() {
+  const F = feeData(), y = F.y1;
+  const types = [['Frais de gestion des placements', y.mg, 'var(--ch1)', `${fr1(F.rate * 100)} % de vos placements par an`],
+    ['Intérêts de crédit', y.int, 'var(--down)', 'la part de vos mensualités qui n’est pas du capital'],
+    ['Assurance emprunteur', y.ins, 'var(--warn)', 'comprise dans vos mensualités'],
+    ['Frais bancaires', y.bank, 'var(--ch2)', y.bank ? 'repérés dans votre budget' : 'ajoutez « Frais bancaires » dans votre budget'],
+    ['Impôts et taxes', y.tax, 'var(--c4)', y.tax ? 'repérés dans votre budget' : 'ajoutez vos impôts dans votre budget']].filter(t => t[1] > 0.5 || /bancaires|Impôts/.test(t[0]));
+  const mx = Math.max(1, ...types.map(t => t[1]));
+  return [nCard(nKick('Vos frais', 'var(--down)'), h('div', { class: 'n-big num', style: 'font-size: 34px;' }, nE(y.tot / 12), h('small', { class: 'n-unit' }, ' / mois')),
+      nSub(`soit ${nE(y.tot)} par an : frais des placements, crédits, banque et impôts.`),
+      h('div', { class: 'n-hz' }, ...[['1 an', F.y1], ['5 ans', F.y5], ['10 ans', F.y10], ['20 ans', F.y20]].map(([l, x]) => h('div', null, h('small', null, l), h('b', { class: 'num' }, kE(x.tot))))),
+      nSub('Cumulé dans le temps, avec votre plan d’investissement actuel.')),
+    nTight(...types.map(([n, v, c, s]) => h('div', { class: 'n-row' }, h('div', { class: 'n-tt' }, h('b', null, n), h('span', null, s),
+        h('div', { class: 'n-thin' }, h('i', { style: `width: ${Math.max(v > 0 ? 2 : 0, v / mx * 100).toFixed(0)}%; background: ${c};` }))),
+        h('div', { class: 'n-val' }, h('b', null, nE(v)), h('span', { style: 'color: var(--muted);' }, 'par an')))),
+      F.ord > 0 ? nRow({ t: 'Frais de courtage', s: 'payés sur vos achats jusqu’ici', v: nE(F.ord) }) : null,
+      F.latent > 0 ? nRow({ t: 'Impôts si vous vendiez tout', s: 'sur vos plus-values, à ce jour : rien à payer tant que vous ne vendez pas', v: nE(F.latent), vc: 'var(--muted)' }) : null)];
+}
+// Comprendre un crédit : la part d'intérêts dans la mensualité, et année par année
+function loanCard(L, name) {
+  const c = loanCalc(L), intNow = c.k < c.n ? c.crdAt(c.k) * c.i : 0, capNow = c.k < c.n ? c.pmt - intNow : 0;
+  const yrs = Math.ceil(c.n / 12), cols = [...Array(yrs)].map((_, y) => { let it = 0, ca = 0; for (let m = y * 12; m < Math.min(c.n, y * 12 + 12); m++) { const ii = c.crdAt(m) * c.i; it += ii; ca += c.pmt - ii; } return [it, ca]; });
+  const W = 320, Hh = 78, bw = W / yrs, mxx = Math.max(...cols.map(x => x[0] + x[1])) || 1, ky = Math.min(yrs, Math.floor(c.k / 12));
+  const svg = cols.map(([it, ca], y) => { const hc = ca / mxx * (Hh - 14), hi = it / mxx * (Hh - 14), op = y < ky ? .35 : 1, x = (y * bw + bw * .12).toFixed(1), w = Math.max(1, bw * .76).toFixed(1);
+    return `<rect x="${x}" y="${(Hh - hc).toFixed(1)}" width="${w}" height="${hc.toFixed(1)}" style="fill:var(--up)" opacity="${op}"/><rect x="${x}" y="${(Hh - hc - hi).toFixed(1)}" width="${w}" height="${hi.toFixed(1)}" style="fill:var(--down)" opacity="${op}"/>`; }).join('')
+    + (c.k > 0 && c.k < c.n ? `<line x1="${(c.k / 12 * bw).toFixed(1)}" x2="${(c.k / 12 * bw).toFixed(1)}" y1="0" y2="${Hh}" style="stroke:var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>` : '');
+  return h('div', { class: 'n-card' },
+    h('div', { class: 'n-loan-h' }, h('b', null, name), h('span', { class: 'n-pill', style: 'cursor: default;' }, `${fr1(L.rate || 0)} % · fin ${MONTHS_L[c.endM]} ${c.endY}`)),
+    c.k < c.n ? h('div', { class: 'n-bar2', style: 'margin-top: 12px;' }, h('i', { style: `flex: ${intNow}; background: var(--down);` }), h('i', { style: `flex: ${capNow}; background: var(--up);` }), c.ins ? h('i', { style: `flex: ${c.ins}; background: var(--warn);` }) : null) : null,
+    c.k < c.n ? nSub('Ce mois-ci, sur ', h('b', null, nE(c.tot)), ' de mensualité : ', h('b', { style: 'color: var(--down);' }, `${nE(intNow)} d’intérêts`), `, ${nE(capNow)} de capital${c.ins ? ` et ${nE(c.ins)} d’assurance` : ''}.`) : nSub('Crédit remboursé.'),
+    svgEl(`<svg class="n-loan-svg" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none">${svg}</svg>`),
+    h('div', { class: 'n-lg' }, h('span', null, h('i', { style: 'background: var(--down);' }), 'intérêts'), h('span', null, h('i', { style: 'background: var(--up);' }), 'capital remboursé'), h('span', { style: 'color: var(--muted);' }, 'une barre = une année · pointillé = aujourd’hui')),
+    h('div', { class: 'n-hz', style: 'grid-template-columns: repeat(3, 1fr);' }, h('div', null, h('small', null, 'Emprunté'), h('b', { class: 'num' }, kE(c.amt))), h('div', null, h('small', null, 'Coût total'), h('b', { class: 'num', style: 'color: var(--down);' }, kE(c.cost))), h('div', null, h('small', null, 'Reste dû'), h('b', { class: 'num' }, kE(c.crd)))),
+    nSub(`${Math.round(c.pct * 100)} % du capital remboursé. Les intérêts pèsent surtout au début : chaque année, la part de capital grandit.`));
+}
+
+/* ---------- Flux du budget, compact : revenus → postes → reste pour investir ---------- */
+function sankeyMini(B, K) {
+  const subs = B.groups.subs ? totalGroupSpend(B.groups.subs) : 0, rest = Math.max(0, K.cap);
+  const flows = [['Dépenses courantes', K.spend - subs, 'var(--ch2)'], ['Abonnements', subs, '#EC4899'], ['Grosses dépenses', K.ann, 'var(--c4)'], ['Mises de côté', K.prov, 'var(--warn)'], ['Reste pour investir', rest, 'var(--up)']].filter(f => f[1] > 0.5);
+  const tot = flows.reduce((t, f) => t + f[1], 0) || 1, W = 340, gap = 6, MIN = 24;
+  const hs = flows.map(f => f[1] / tot * 120), extra = hs.reduce((t, x) => t + Math.max(0, MIN - x), 0), big = hs.reduce((t, x) => t + (x > MIN ? x : 0), 0) || 1;
+  const hh = hs.map(x => x < MIN ? MIN : Math.max(MIN, x - extra * x / big)), Hh = hh.reduce((t, x) => t + x, 0) + gap * (flows.length - 1);
+  let y = 0, sy = 0, o = `<rect x="0" y="0" width="10" height="${Hh.toFixed(1)}" rx="3" style="fill:var(--ink)"/>`;
+  flows.forEach(([n, v, c], k) => { const sh = v / tot * Hh, h1 = hh[k];
+    o += `<path d="M10 ${sy.toFixed(1)} C100 ${sy.toFixed(1)} 100 ${y.toFixed(1)} 190 ${y.toFixed(1)} L190 ${(y + h1).toFixed(1)} C100 ${(y + h1).toFixed(1)} 100 ${(sy + sh).toFixed(1)} 10 ${(sy + sh).toFixed(1)}Z" style="fill:${c}" opacity=".18"/><rect x="190" y="${y.toFixed(1)}" width="8" height="${h1.toFixed(1)}" rx="2" style="fill:${c}"/><text x="206" y="${(y + h1 / 2 - 6).toFixed(1)}" font-size="11.5" font-weight="600" style="fill:var(--ink)" dominant-baseline="middle">${escH(n)}</text><text x="206" y="${(y + h1 / 2 + 7).toFixed(1)}" font-size="11.5" style="fill:var(--muted)" dominant-baseline="middle">${escH(nE(v))}</text>`;
+    y += h1 + gap; sy += sh; });
+  return svgEl(`<svg class="n-skm" viewBox="0 0 ${W} ${Hh.toFixed(1)}" style="width:100%;height:auto;display:block">${o}</svg>`);
+}
+
+/* ---------- Si je continue ainsi : projection compacte ---------- */
+let PJ_R = 0.04, PJ_X = 0;
+function projCard() {
+  const K = keyFigures(), pv = Math.max(0, agg(S.envs.filter(e => !['im', 'cf'].includes(e.type)).flatMap(e => e.lines)).v);
+  const m0 = getStrategy(nowYear()).b.reduce((t, b) => t + b.amt, 0) / 12 + K.prov, m = m0 + PJ_X;
+  const ys = [5, 10, 20], vals = ys.map(y => fvCalc(pv, m, PJ_R, y));
+  const W = 320, Hh = 90, pts = [...Array(21)].map((_, y) => fvCalc(pv, m, PJ_R, y)), base = [...Array(21)].map((_, y) => pv + m * 12 * y), mx = Math.max(...pts) || 1;
+  const P = arr => arr.map((v, i) => `${i ? 'L' : 'M'}${(i / 20 * W).toFixed(1)} ${(Hh - 4 - v / mx * (Hh - 10)).toFixed(1)}`).join('');
+  const seg = (opts, cur, set) => h('div', { class: 'n-segs' }, ...opts.map(([x, l]) => h('button', { class: cur === x ? 'on' : '', onclick: () => { set(x); render(); } }, l)));
+  return nCard(nKick(`En plaçant ${nE(m)} par mois${PJ_X ? ` (dont ${nE(PJ_X)} de plus)` : ''}`, 'var(--ch3)'),
+    h('div', { class: 'n-hz', style: 'grid-template-columns: repeat(3, 1fr);' }, ...ys.map((y, i) => h('div', null, h('small', null, `dans ${y} ans`), h('b', { class: 'num' }, kE(vals[i]))))),
+    svgEl(`<svg class="n-proj-svg" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none"><path d="${P(pts)} L${W} ${Hh} L0 ${Hh}Z" style="fill:var(--ch3)" opacity=".1"/><path d="${P(base)}" fill="none" style="stroke:var(--muted-light)" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><path d="${P(pts)}" fill="none" style="stroke:var(--ch3)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>`),
+    h('div', { class: 'n-lg' }, h('span', null, h('i', { style: 'background: var(--ch3);' }), 'avec les intérêts'), h('span', null, h('i', { style: 'background: var(--muted-light);' }), 'ce que vous versez')),
+    seg([[0.02, 'Prudent'], [0.04, 'Central'], [0.06, 'Favorable']], PJ_R, x => { PJ_R = x; }),
+    seg([[0, 'Tel quel'], [100, '+ 100 €'], [300, '+ 300 €']], PJ_X, x => { PJ_X = x; }),
+    nSub(`Vos placements et livrets (${nE(pv)}) et votre plan actuel : achats programmés et mises de côté. Hypothèse ${fr1(PJ_R * 100)} % par an, avant impôts et inflation. Dans 20 ans, ${kE(Math.max(0, vals[2] - pv - m * 240))} viendraient des intérêts : c’est l’effet snowball.`));
+}
+
 function vToday() {
   if (!S.envs.length && !S.onbSeen && !S.wz) setTimeout(() => { if (!WZ_OPEN && !S.wz) openWizard(); }, 350);
   const K = keyFigures(), now = new Date(), box = h('div', { class: 'n-view' });
@@ -9126,120 +9186,51 @@ function vToday() {
   }
   if (K.net) recordHist(K.net);
 
-  // 1. Le résultat : la boule de neige et sa courbe
+  // 1. Le patrimoine global, sa courbe et les plus-values latentes
+  const LG = latentGain();
   const hero = h('div', { class: 'n-card n-hero' },
-    h('button', { class: 'n-go', onclick: () => go('#/b') }, 'Projeter ›'), nKick(sbT('Votre snowball'), 'var(--ch1)'), h('div', { class: 'n-big num' }, nE(K.net)),
+    h('button', { class: 'n-go', onclick: () => go('#/g') }, 'Projeter ›'), nKick(sbT('Votre snowball'), 'var(--ch1)'), h('div', { class: 'n-big num' }, nE(K.net)),
     K.d30 != null ? h('div', { class: 'n-hero-d' }, h('div', null, nPos(K.d30), ' sur 30 jours'), K.d365 != null ? h('div', null, nPos(K.d365), ' sur 12 mois') : null) : nSub('Crédits et impôts déduits.'),
+    LG.c > 0 ? h('div', { class: 'n-latent' }, h('span', null, 'Plus-values latentes'), h('b', { class: 'num ' + (LG.g >= 0 ? 'n-pos' : 'n-neg') }, sE(LG.g)), h('small', { class: LG.g >= 0 ? 'n-pos' : 'n-neg' }, `${LG.g >= 0 ? '+' : '−'} ${fr1(Math.abs(LG.p) * 100)} %`)) : null,
     heroChart());
   box.append(hero);
   countUp(hero.querySelector('.n-big'), K.net);
 
-  // 2. L'essentiel : un chiffre par onglet
-  const X = goalCalc(), G = gl(), nDoneG = G.filter(g => isGoalDone(g, X[g.id] || { funded: 0 })).length;
-  const T = getStrategy(nowYear()), planM = T.b.filter(b => b.m === nowMonth()).reduce((t, b) => t + b.amt, 0) + T.p.reduce((t, p) => t + p.amt, 0);
-  const ess = (icon, col, light, k, sub, v, href) => h('button', { class: 'ess-row', style: `--cc: ${col}; --cl: ${light};`, onclick: () => go(href) },
-    h('span', { class: 'ess-ico' }, getIcon(icon, 17)), h('span', { class: 'ess-t' }, h('b', null, k), h('small', null, sub)), h('span', { class: typeof v === 'string' ? 'ess-v num' : 'ess-v' }, v));
-  box.append(nWh('L’essentiel'));
-  box.append(h('div', { class: 'ess' },
-    ess('wallet', 'var(--ch1)', 'var(--ch1-l)', 'Mon argent', `${S.envs.length} compte${S.envs.length > 1 ? 's' : ''} et placements`, nE(K.a.v), '#/a'),
-    ess('percent', 'var(--ch2)', 'var(--ch2-l)', 'Mes coûts', K.B.rev > 0 ? 'il vous reste chaque mois' : 'frais des placements', K.B.rev > 0 ? nE(K.cap) : nE(K.sm.f) + ' / an', '#/n'),
-    ess('target', 'var(--ch3)', 'var(--ch3-l)', 'Mes projets', G.length ? `${nDoneG} sur ${G.length} atteint${nDoneG > 1 ? 's' : ''}` : 'aucun projet pour l’instant', G.length ? P0.format(G.reduce((t, g) => t + Math.min(g.target, (X[g.id] || { funded: 0 }).funded), 0) / Math.max(1, G.reduce((t, g) => t + g.target, 0))) : h('span', { class: 'n-pill', style: '--cc: var(--ch3); --cl: var(--ch3-l);' }, getIcon('plus', 13), 'Ajouter'), '#/g'),
-    ess('trending-up', 'var(--ch4)', 'var(--ch4-l)', 'Mon plan', 'prévu ce mois-ci', nE(planM), '#/s')));
-
-  // 3. Ce mois-ci : ce qu'il faut faire
+  // 2. Ce mois-ci : une seule chose à faire à la fois (la plus ancienne) ; « Voir tout » déroule le reste
   const items = monthPlan(), bk = backupDue();
   if (bk) items.push({ t: 'Sauvegarder mes données', s: bk, fn: () => { exportData(); setTimeout(render, 300); }, btn: 'Sauvegarder', col: 'var(--ch1)', cl: 'var(--ch1-l)' });
-  // v73 : une seule chose à faire à la fois (la plus ancienne) ; « Voir tout » déroule le reste
   const todo = items.filter(x => !x.done), doneI = items.filter(x => x.done);
   const shown = HOME_ALL ? [...todo, ...doneI] : todo.slice(0, 1);
-  const rowOf = x => h('div', { class: 'n-todo' + (x.done ? ' done' : ''), style: `--cc: ${x.col || 'var(--ch4)'};` },
-    x.logo ? h('span', { class: 'n-todo-lg' }, lineLogo(x.logo, 36), x.done ? h('i', null, getIcon('check', 10)) : null) : h('span', { class: 'n-ck' }, x.done ? '✓' : ''),
-    h('div', { class: 'n-tt' }, h('b', null, x.t), h('span', null, x.s)),
-    x.fn ? h('button', { class: 'n-pill', style: `--cc: ${x.col || 'var(--ch4)'}; --cl: ${x.cl || 'var(--ch4-l)'};`, onclick: x.fn }, x.btn || 'Valider') : null);
   const more = todo.length - 1 + doneI.length;
   box.append(nWh('Ce mois-ci', 'var(--ch4)', todo.length > 1 ? `${todo.length} à faire` : null));
   box.append(items.length ? nTight(
-      ...(todo.length || HOME_ALL ? shown.map(rowOf) : [nRow({ t: 'Tout est fait ce mois-ci', s: `${doneI.length} opération${doneI.length > 1 ? 's' : ''} validée${doneI.length > 1 ? 's' : ''}`, lead: h('span', { class: 'n-ck', style: '--cc: var(--up);' }, '✓') })]),
+      ...(todo.length || HOME_ALL ? shown.map(x => todoRow(x)) : [nRow({ t: 'Tout est fait ce mois-ci', s: `${doneI.length} opération${doneI.length > 1 ? 's' : ''} validée${doneI.length > 1 ? 's' : ''}`, lead: h('span', { class: 'n-ck', style: '--cc: var(--up); background: var(--up);' }, '✓'), onclick: () => go('#/s') })]),
       more > 0 || HOME_ALL ? h('button', { class: 'n-more n-unfold', 'aria-expanded': String(HOME_ALL), onclick: () => { HOME_ALL = !HOME_ALL; render(); } },
         HOME_ALL ? 'Réduire' : [todo.length > 1 ? `Voir les ${todo.length - 1} autre${todo.length > 2 ? 's' : ''}` : 'Voir tout', doneI.length ? ` · ${doneI.length} fait${doneI.length > 1 ? 's' : ''}` : ''].join(''), getIcon('chevron-right', 14)) : null)
-    : nTight(nRow({ t: 'Rien de prévu ce mois-ci', s: 'Programmez vos achats et mises de côté du mois.', onclick: () => go('#/s'), vs: h('span', { class: 'n-pill', style: '--cc: var(--ch4); --cl: var(--ch4-l);' }, 'Mon plan') })));
+    : nTight(nRow({ t: 'Rien de prévu ce mois-ci', s: 'Programmez vos achats et virements du mois.', onclick: () => go('#/s'), vs: h('span', { class: 'n-pill', style: '--cc: var(--ch4); --cl: var(--ch4-l);' }, 'Mon plan') })));
 
-  // 4. À venir dans les 60 prochains jours
-  const up = upcoming();
-  if (up.length) {
-    box.append(nWh('À venir', 'var(--ch2)', '60 prochains jours'));
-    box.append(nTight(...up.map(x => nRow({ lead: h('span', { class: 'n-up-d' }, h('b', null, String(x.d.getDate())), h('small', null, MONTHS_C[x.d.getMonth()])), t: x.t, s: x.s, v: x.v, vc: x.vc }))));
-  }
-
-  // 5. Pourquoi ça a bougé
-  const P = moveParts(Date.now() - 30 * 864e5, Date.now());
-  if (P && (S.hist || []).length > 3) {
-    const rows = [['Votre épargne', P.save, 'var(--ch4)'], ['Les marchés', P.mk, 'var(--ch1)'], ['Intérêts et dividendes', P.inc, 'var(--c1)'], ['Frais', P.fee, 'var(--down)']];
-    if (Math.abs(P.jumps) >= 1) rows.push(['Comptes ajoutés ou retirés', P.jumps, 'var(--muted-light)']);
-    const mx = Math.max(1, ...rows.map(r => Math.abs(r[1])));
-    box.append(nWh('Pourquoi ça a bougé', 'var(--ch1)', '30 derniers jours'));
-    box.append(nCard(h('div', { class: 'n-why' }, ...rows.flatMap(([k, v, c]) => [h('span', null, h('i', { style: `width: ${Math.max(4, Math.abs(v) / mx * 70).toFixed(0)}px; background: ${c};` }), k), h('b', { class: v >= 0 ? 'n-pos' : 'n-neg' }, sE(v))])),
-      nSub(P.delta > 0 && P.save > P.delta / 2 ? 'Plus de la moitié de la hausse vient de votre effort.' : P.mk >= 0 ? 'Les marchés vous ont porté ce mois-ci.' : 'Les marchés ont baissé : votre épargne amortit la chute.')));
-  }
-
-  // 6. Vos 3 prochaines actions (santé financière)
+  // 3. Santé financière : le score et quoi améliorer
   const D = healthData();
   if (D) {
-    const todo = D.cr.map((c, i) => ({ c, i })).filter(o => o.c.p < 25).sort((x, y) => x.c.p - y.c.p || x.i - y.i).slice(0, 3);
+    const act = D.cr.map((c, i) => ({ c, i })).filter(o => o.c.p < 25).sort((x, y) => x.c.p - y.c.p || x.i - y.i).slice(0, 3);
     const col = D.score >= 70 ? 'var(--up)' : D.score >= 40 ? 'var(--warn)' : 'var(--down)';
-    box.append(nWh('Vos prochaines actions', 'var(--up)', h('span', { class: 'n-score', style: `--cc: ${col};` }, `Santé ${D.score}/100`)));
+    box.append(nWh('Ma santé financière', 'var(--up)', h('span', { class: 'n-score', style: `--cc: ${col};` }, `Santé ${D.score}/100`)));
     box.append(h('button', { class: 'n-card n-tight n-acts', onclick: sheetHealth },
-      ...(todo.length ? todo.map(({ c }, k) => h('div', { class: 'n-act' }, h('span', { class: 'n-act-n' }, String(k + 1)),
+      ...(act.length ? act.map(({ c }, k) => h('div', { class: 'n-act' }, h('span', { class: 'n-act-n' }, String(k + 1)),
         h('div', { class: 'n-tt' }, h('b', null, c.n), h('span', null, c.adv || c.tip))))
         : [h('div', { class: 'n-act' }, h('span', { class: 'n-act-n', style: 'background: var(--up);' }, '✓'), h('div', { class: 'n-tt' }, h('b', null, 'Tout est au vert'), h('span', null, 'Vos 6 repères de santé financière ont la note maximale. Continuez ainsi.')))]),
       h('span', { class: 'n-more' }, 'Voir mes 6 repères')));
   }
 
-  // 7. Conseil du jour
+  // 4. Notre stratégie : les convictions gravées
+  box.append(nWh('Notre stratégie', 'var(--ch1)', 'Modifier', openConvModal), convCard());
+
+  // 5. Conseil du jour
   const tb = tipBanner(); if (tb) { tb.style.marginTop = '16px'; box.append(tb); }
   return box;
 }
 
 /* ---------- MA BOULE (projection) ---------- */
-function vBall() {
-  const K = keyFigures(), pv = Math.max(0, Math.round(K.net)), a = K.a.v, feePc = a > 0 ? K.sm.f / a * 100 : 0;
-  const box = h('div', { class: 'n-view', style: '--cc: var(--ch1); --cl: var(--ch1-l);' }, nBack('#/', 'Accueil'), h('h1', { class: 'n-h1' }, sbT('Ma snowball')));
-  const big = h('b'), sub = h('span'), scene = h('div', { class: 'n-scene' }, h('div', { class: 'n-lbl' }, big, sub));
-  const art = svgEl(`<svg viewBox="0 0 340 190" preserveAspectRatio="none" aria-hidden="true"><path d="M0 64 C120 100 200 150 340 172 L340 190 L0 190 Z" fill="var(--surface-alt)"/><path d="M0 64 C120 100 200 150 340 172" fill="none" stroke="var(--border)" stroke-width="2"/><circle cx="40" cy="64" r="14" fill="var(--surface)" stroke="var(--muted-light)" stroke-width="1.5"/></svg>`);
-  scene.prepend(art);
-  const ball = art.querySelector('circle');
-  const yrs = h('input', { type: 'range', min: 0, max: 30, value: 20 }), pmt = h('input', { type: 'range', min: 0, max: Math.max(2000, Math.ceil(Math.max(0, K.cap) / 500) * 500), step: 50, value: Math.round(Math.max(0, K.cap) / 50) * 50 });
-  const yrsL = h('b'), pmtL = h('b'), sc = [2, 4, 6].map(r => h('b'));
-  const scen = h('div', { class: 'n-scen' }, ...[['Prudent 2 %', 0], ['Central 4 %', 1], ['Favorable 6 %', 2]].map(([l, i]) => h('div', { class: i === 1 ? 'on' : '' }, h('span', null, l), sc[i])));
-  const upd = () => {
-    const y = +yrs.value, m = +pmt.value, v = fvCalc(pv, m, 0.04, y);
-    yrsL.textContent = y ? `${y} an${y > 1 ? 's' : ''}` : 'aujourd’hui'; pmtL.textContent = `${m.toLocaleString('fr-FR')} € / mois`;
-    big.textContent = nE(v); sub.textContent = y ? `dans ${y} an${y > 1 ? 's' : ''} · scénario central` : 'aujourd’hui';
-    [0.02, 0.04, 0.06].forEach((r, i) => { sc[i].textContent = kE(fvCalc(pv, m, r, y)); });
-    const t = y / 30, x = 40 + 260 * t, rr = 12 + 24 * Math.sqrt(Math.min(1, Math.max(0, v - pv) / Math.max(200000, pv * 8)));
-    const cy = 64 + (172 - 64) * (1 - Math.pow(1 - t, 1.6));
-    ball.setAttribute('cx', x); ball.setAttribute('cy', cy - rr + 10); ball.setAttribute('r', rr);
-  };
-  yrs.oninput = upd; pmt.oninput = upd;
-  box.append(scene,
-    h('div', { class: 'n-slider' }, h('label', null, 'Dans ', yrsL), yrs),
-    h('div', { class: 'n-slider' }, h('label', null, 'En investissant ', pmtL), pmt), scen);
-  const opts = [['50', '+ 50 € / mois'], ['100', '+ 100 € / mois'], ['late', 'Commencer 2 ans plus tard']];
-  if (feePc > 0.25) opts.push(['fee', 'Frais à 0,2 %']);
-  const wiB = h('b'), wiS = h('span', { class: 'n-sub' }), btns = opts.map(([d, l]) => h('button', { onclick: () => pick(d) }, l));
-  const pick = d => {
-    btns.forEach((b, i) => b.classList.toggle('on', opts[i][0] === d));
-    const m = +pmt.value, y = +yrs.value || 20, base = fvCalc(pv, m, 0.04, y); let nv, s;
-    if (d === 'late') { nv = fvCalc(pv, m, 0.04, Math.max(0, y - 2)); s = 'en commençant 2 ans plus tard'; }
-    else if (d === 'fee') { nv = fvCalc(pv, m, 0.04 + (feePc - 0.2) / 100, y); s = `avec ${fr1(feePc - 0.2)} point de frais en moins par an`; }
-    else { nv = fvCalc(pv, m + +d, 0.04, y); s = `pour ${(+d * 12 * y).toLocaleString('fr-FR')} € versés en plus`; }
-    const diff = nv - base; wiB.textContent = sE(diff); wiB.style.color = diff >= 0 ? 'var(--ch4)' : 'var(--down)'; wiS.textContent = s; wiT.textContent = `Dans ${y} ans, vous auriez`;
-  };
-  const wiT = h('span', { class: 'n-sub', style: 'color: var(--ink-secondary);' });
-  box.append(nWh('Et si… ?', 'var(--ch4)'), h('div', { class: 'n-whatif' }, ...btns), h('div', { class: 'n-delta' }, wiT, wiB, wiS), nNote('Projections indicatives, non garanties. Rendement avant inflation.'));
-  upd(); pick('50');
-  return box;
-}
 
 /* ---------- SANTÉ (détail) ---------- */
 function vHealth() {
@@ -9252,20 +9243,23 @@ function vHealth() {
 
 /* ---------- MON ARGENT ---------- */
 function vMoney() {
-  const K = keyFigures(), a = K.a, T = S.target || {};
+  const K = keyFigures(), a = K.a;
   const box = h('div', { class: 'n-view', style: '--cc: var(--ch1); --cl: var(--ch1-l);' }, nHead('Qu’est-ce que j’ai ?', 'Mon argent'));
   box.append(nCard(nKick('Patrimoine net'), h('div', { class: 'n-big num' }, nE(K.net)),
     h('div', { class: 'n-kv' },
       h('div', null, h('span', null, 'Biens'), h('b', { class: 'num' }, nE(a.v))),
       K.debt > 0 ? h('div', null, h('span', null, 'Crédits'), h('b', { class: 'num n-neg' }, '− ' + nE(K.debt))) : null,
       K.sm.t > 0 ? h('div', null, h('span', null, 'Impôts à venir'), h('b', { class: 'num n-neg' }, '− ' + nE(K.sm.t))) : null), freshLine()));
-  if (a.v > 0) {
-    const cs = CLASSES.map((c, i) => { const es = classEnvs(c); return { c, i, n: es.length, x: agg(es.flatMap(e => e.lines)) }; }).filter(o => o.n && o.x.v > 0).sort((p, q) => q.x.v - p.x.v);
-    box.append(nWh('Répartition', null, 'Par classe'));
-    box.append(h('div', { class: 'n-pie' }, pieChart(cs)));
-    const hasT = CLASSES.some(c => (S.target || {})[c] != null);
-    box.append(nWh('Allocation cible', null, hasT ? 'Modifier' : 'Définir', openTargetModal), allocCard());
-    if (hasT) box.append(nMore(sheetAlloc, 'Voir aujourd’hui → objectif et vos achats du mois'));
+  const cl = rcClasses();
+  if (a.v > 0 && cl.length) {
+    // Par classe : la raison d'être et l'horizon de chacune
+    box.append(nWh('Par classe', null, 'Toucher pour le détail'));
+    box.append(nTight(...cl.map(c => nRow({ lead: rcIcon(c), t: c.n, s: c.why, tip: c.hz, onclick: () => sheetClass(c),
+      v: nE(c.v), vs: c.cost > 0 && Math.abs(c.gain) >= 1 ? h('span', { class: c.gain >= 0 ? 'n-pos' : 'n-neg' }, sE(c.gain)) : h('span', { style: 'color: var(--muted);' }, `${Math.round(c.v / a.v * 100)} %`) }))));
+    // Prochaines disponibilités
+    const av = availCard(); if (av) box.append(nWh('Prochaines disponibilités', 'var(--up)'), av);
+    // Aujourd'hui / ma cible
+    box.append(nWh('Ma répartition', null, rcTarget() ? 'Modifier' : 'Définir', openRcTargetModal), asIsCard());
   }
   box.append(nWh('Comptes', null, `${S.envs.length}`));
   box.append(nTight(...S.envs.map(e => { const x = agg(e.lines), pv = x.c > 0 ? (x.v - x.c) / x.c : null, n = e.lines.length;
@@ -9278,25 +9272,32 @@ function vMoney() {
 
 /* ---------- MES COÛTS ---------- */
 function vCosts() {
-  const K = keyFigures(), B = K.B, L = leakData();
+  const K = keyFigures(), B = K.B;
   const box = h('div', { class: 'n-view', style: '--cc: var(--ch2); --cl: var(--ch2-l);' }, nHead('Qu’est-ce qui me coûte, et combien il me reste ?', 'Mes coûts'));
-  box.append(nWh('Où part votre argent chaque mois'));
+  // 1. Le budget du mois et ce qui reste pour investir
+  box.append(nWh('Budget du mois', null, B.rev > 0 ? 'Modifier' : null, B.rev > 0 ? () => go('#/u') : null));
   if (B.rev > 0) box.append(h('div', { class: 'n-card' },
     nKick('Chaque mois, il vous reste', K.cap >= 0 ? 'var(--up)' : 'var(--down)'), h('div', { class: 'n-big num', style: `font-size: 34px; color: ${K.cap >= 0 ? 'var(--up)' : 'var(--down)'};` }, nE(K.cap)),
-    nSub(`sur ${nE(B.rev)} de revenus nets par mois`),
+    nSub(`pour investir, sur ${nE(B.rev)} de revenus nets par mois`),
     h('div', { class: 'n-bar2' }, ...[[K.spend, 'var(--ch2)'], [K.ann, 'var(--c4)'], [K.prov, 'var(--warn)'], [Math.max(0, K.cap), 'var(--up)']].filter(x => x[0] > 0).map(([v, c]) => h('i', { style: `flex: ${v}; background: ${c};` }))),
-    h('div', { class: 'n-lg' }, h('span', null, h('i', { style: 'background: var(--ch2);' }), `Dépenses ${nE(K.spend)}`), K.ann > 0 ? h('span', null, h('i', { style: 'background: var(--c4);' }), `Grosses dépenses ${nE(K.ann)}`) : null, K.prov > 0 ? h('span', null, h('i', { style: 'background: var(--warn);' }), `Mis de côté ${nE(K.prov)}`) : null, h('span', null, h('i', { style: 'background: var(--up);' }), `Épargne possible ${nE(Math.max(0, K.cap))}`)),
-    h('div', { class: 'n-sankey', style: 'margin-top: 10px;' }, budgetSankey(B, K)), nMore(sheetBudget)));
+    h('div', { class: 'n-lg' }, h('span', null, h('i', { style: 'background: var(--ch2);' }), `Dépenses ${nE(K.spend)}`), K.ann > 0 ? h('span', null, h('i', { style: 'background: var(--c4);' }), `Grosses dépenses ${nE(K.ann)}`) : null, K.prov > 0 ? h('span', null, h('i', { style: 'background: var(--warn);' }), `Mises de côté ${nE(K.prov)}`) : null, K.cap > 0 ? h('span', null, h('i', { style: 'background: var(--up);' }), `Reste ${nE(K.cap)}`) : null),
+    h('div', { class: 'n-sankey', style: 'margin-top: 12px;' }, sankeyMini(B, K)), nMore(sheetBudget)));
   else box.append(nTight(nRow({ t: 'Renseignez votre budget', s: 'Revenus et dépenses du mois, en 2 minutes.', onclick: () => go('#/u'), vs: h('span', { class: 'n-pill' }, 'Commencer') })));
-  if (L.items.length) {
-    box.append(nWh(sbT('Ce qui fait fondre votre snowball'), 'var(--down)', 'Sur 20 ans'));
-    box.append(nTight(...L.items.map(x => nRow({ lead: h('span', { class: 'n-d' }, getIcon({ '%': 'percent', '€': 'wallet', '↗': 'trending-up', '⌂': 'home', '§': 'briefcase' }[x.ico] || 'info', 15)), t: x.t, s: x.s, tip: x.tip, v: '− ' + nE(x.v), vc: 'var(--down)' }))));
-    box.append(nMore(sheetLeaks));
-  }
+  // 2. Les abonnements en cours
+  const subs = ((B.groups.subs || {}).items || []).filter(i => i.amt > 0), st = subs.reduce((t, i) => t + i.amt, 0);
+  box.append(nWh('Abonnements', 'var(--ch2)', subs.length ? `${nE(st)} / mois` : null));
+  box.append(subs.length ? nTight(...subs.sort((x, y) => y.amt - x.amt).map(i => nRow({ lead: h('span', { class: 'n-acc-i' }, getIcon('rotate-ccw', 16)), t: i.name, s: `${nE(i.amt * 12)} par an`, v: nE(i.amt) })),
+      nRow({ t: 'Total sur un an', s: 'un abonnement oublié, c’est de l’épargne en moins', v: nE(st * 12), vc: 'var(--ch2)' }))
+    : nTight(nRow({ t: 'Aucun abonnement renseigné', s: 'Téléphone, streaming, salle de sport… ajoutez-les dans le budget.', onclick: () => go('#/u'), vs: h('span', { class: 'n-pill' }, 'Ajouter') })));
+  // 3. Les frais : par mois, par an, dans 5, 10 et 20 ans, par type
+  box.append(nWh('Ce que vous coûtent vos frais', 'var(--down)', 'Par an'), ...feesCard());
+  // 4. Les crédits : comprendre leur coût
+  const LS = loansAll();
+  if (LS.length) { box.append(nWh('Mes crédits', 'var(--down)', `${LS.length}`)); LS.forEach(({ L, name }) => box.append(loanCard(L, name))); }
   box.append(nWh('Tout le détail'),
-    nDetail('Frais, impôts et crédits', 'frais et impôts de chaque compte, effet des frais dans le temps, coût de chaque crédit', '#/n/d'),
-    nDetail('Budget du mois', 'revenus, dépenses, grosses dépenses de l’année', '#/u'));
-  box.append(nNote('Repères pédagogiques, pas des conseils en investissement.'));
+    nDetail('Frais, impôts et crédits', 'frais et impôts de chaque compte, effet des frais dans le temps, ajouter un crédit', '#/n/d'),
+    nDetail('Budget du mois', 'revenus, dépenses, abonnements, grosses dépenses de l’année', '#/u'));
+  box.append(nNote('Estimations pédagogiques, pas des conseils en investissement.'));
   return box;
 }
 
@@ -9305,82 +9306,63 @@ function vProjects() {
   const K = keyFigures(), X = goalCalc(), G = gl().slice().sort((a, b) => a.date.localeCompare(b.date));
   const box = h('div', { class: 'n-view', style: '--cc: var(--ch3); --cl: var(--ch3-l);' }, nHead('Pour quoi j’épargne ?', 'Mes projets'));
   if (!G.length) {
-    box.append(h('div', { class: 'n-callout' }, h('div', { style: 'font-size: 15px;' }, 'Un voyage, une voiture, un apport ? Ajoutez un projet : snowball calcule ce qu’il faut mettre de côté chaque mois.')),
-      h('button', { class: 'n-detail-btn', onclick: () => openGoalModal() }, 'Ajouter un projet'));
-    return box;
-  }
-  const eff = G.map(g => ({ g, x: X[g.id] || { funded: 0, parts: [] }, e: goalEffort(g, X[g.id]) }));
-  // 79 : où en sont tous les projets
-  const tot = G.reduce((t, g) => t + g.target, 0), fund = eff.reduce((t, z) => t + Math.min(z.g.target, z.x.funded), 0), nOk = eff.filter(z => isGoalDone(z.g, z.x)).length;
-  box.append(nCard(nKick('Vos projets'), h('div', { class: 'n-big num', style: 'font-size: 34px;' }, `${nOk} / ${G.length} atteint${nOk > 1 ? 's' : ''}`),
-    h('div', { class: 'n-bar', style: 'height: 9px; margin-top: 10px;' }, h('i', { style: `width: ${(fund / Math.max(1, tot) * 100).toFixed(1)}%;` })),
-    h('div', { class: 'n-kv' },
-      h('div', null, h('span', null, 'Déjà financé'), h('b', { class: 'num', style: 'color: var(--up);' }, nE(fund))),
-      h('div', null, h('span', null, 'Total visé'), h('b', { class: 'num' }, nE(tot))),
-      h('div', null, h('span', null, 'Reste à financer'), h('b', { class: 'num' }, nE(Math.max(0, tot - fund)))))));
-  // Ce qu'il faut mettre de côté chaque mois pour les projets en cours
-  const run = eff.filter(z => !isGoalDone(z.g, z.x) && z.e.effort > 0.5).sort((a, b) => a.g.date.localeCompare(b.g.date));
-  const effT = run.reduce((t, z) => t + z.e.effort, 0), cap = B_ok() ? Math.max(0, K.cap) : 0;
-  const shades = [100, 72, 50, 34, 24];
-  const colOf = i => `color-mix(in srgb, var(--ch3) ${shades[i % shades.length]}%, var(--surface))`;
-  if (run.length) {
-    const base = Math.max(cap, effT) || 1, over = cap > 0 && effT > cap;
+    box.append(h('div', { class: 'n-callout' }, h('div', { style: 'font-size: 15px;' }, 'Un voyage, une voiture, un apport ? Ajoutez un projet : snowball calcule ce qu’il faut mettre de côté chaque mois.'),
+      h('button', { class: 'n-detail-btn', onclick: () => openGoalModal() }, 'Ajouter un projet')));
+  } else {
+    const eff = G.map(g => ({ g, x: X[g.id] || { funded: 0, parts: [] }, e: goalEffort(g, X[g.id]) }));
+    // Ce qu'il faut mettre de côté chaque mois pour les projets en cours
+    const run = eff.filter(z => !isGoalDone(z.g, z.x) && z.e.effort > 0.5);
+    const effT = run.reduce((t, z) => t + z.e.effort, 0), cap = B_ok() ? Math.max(0, K.cap) : 0, nOk = eff.filter(z => isGoalDone(z.g, z.x)).length;
     box.append(h('div', { class: 'n-card n-month' },
       nKick('À mettre de côté chaque mois', 'var(--ch3)'),
       h('div', { class: 'n-big num', style: 'font-size: 36px; color: var(--ch3);' }, nE(effT) + ' / mois'),
-      nSub(`pour ${run.length} projet${run.length > 1 ? 's' : ''} en cours`),
-      cap > 0 ? h('div', { class: 'n-mbar' },
-        ...run.map((z, i) => h('i', { style: `flex: ${Math.min(z.e.effort, over ? z.e.effort * cap / effT : z.e.effort) / base}; background: ${colOf(i)};` })),
-        !over && cap - effT > 0 ? h('i', { style: `flex: ${(cap - effT) / base}; background: var(--up);` }) : null,
-        over ? h('i', { style: `flex: ${(effT - cap) / base}; background: var(--down);` }) : null) : null,
-      cap > 0 ? h('div', { class: 'n-mbar-k' }, h('span', null, `Votre épargne possible : ${nE(cap)} / mois`),
-        over ? h('b', { style: 'color: var(--down);' }, `il manque ${nE(effT - cap)}`) : h('b', { style: 'color: var(--up);' }, `${nE(cap - effT)} de marge`)) : null,
-      ...run.map((z, i) => h('div', { class: 'n-mrow' },
-        h('i', { style: `background: ${colOf(i)};` }),
-        h('div', { class: 'n-tt' }, h('b', null, z.g.name), h('span', null, fmtGoalDate(z.e.gd))),
-        h('div', { class: 'n-val' }, h('b', { class: 'num' }, nE(z.e.effort) + ' / mois'), h('span', { style: 'color: var(--muted);' }, `pendant ${z.e.n} mois`)))),
-      over ? h('div', { class: 'n-buy', style: 'background: var(--down-light);' }, 'Vos projets demandent plus que votre épargne possible : décalez une date ou réduisez un montant.') : null));
-  } else box.append(h('div', { class: 'n-callout', style: '--cl: var(--up-light);' }, 'Vos projets en cours sont déjà couverts par vos placements et vos achats prévus.'));
-  // Chaque projet, pour l'ouvrir ou le modifier
-  box.append(nWh('Chaque projet', 'var(--ch3)'));
-  box.append(nTight(...eff.map(({ g, x, e }) => { const done = isGoalDone(g, x);
-    return nRow({ t: g.name, s: `${fmtGoalDate(e.gd)}${e.effort > 0 ? ' · ' + nE(e.effort) + ' / mois' : ''}`, onclick: () => go('#/g/' + g.id),
-      v: done ? 'Atteint ✓' : `${nE(x.funded)} / ${kE(g.target)}`, vc: done ? 'var(--up)' : null }); }),
-    h('button', { class: 'n-more', onclick: () => openGoalModal() }, 'Ajouter un projet')));
+      nSub(run.length ? `pour ${run.length} projet${run.length > 1 ? 's' : ''} en cours · ${nOk} sur ${G.length} atteint${nOk > 1 ? 's' : ''}` : 'Vos projets en cours sont déjà couverts par vos placements et vos achats prévus.'),
+      cap > 0 && run.length ? h('div', { class: 'n-buy', style: `background: ${effT > cap ? 'var(--down-light)' : 'var(--up-light)'};` },
+        effT > cap ? `Il manque ${nE(effT - cap)} par mois : décalez une date ou réduisez un montant.` : `Vous le pouvez : il vous reste ${nE(cap)} par mois, soit ${nE(cap - effT)} de marge.`) : null));
+    // Chaque projet, pour l'ouvrir ou le modifier
+    box.append(nWh('Mes projets de vie', 'var(--ch3)', '+ Projet', () => openGoalModal()));
+    box.append(nTight(...eff.map(({ g, x, e }) => { const done = isGoalDone(g, x), p = Math.min(1, x.funded / Math.max(1, g.target));
+      return h('button', { class: 'n-row n-goal', onclick: () => go('#/g/' + g.id) },
+        h('div', { class: 'n-tt' }, h('b', null, g.name), h('span', null, `${fmtGoalDate(e.gd)} · ${nE(x.funded)} sur ${nE(g.target)}`),
+          h('div', { class: 'n-thin' }, h('i', { style: `width: ${(p * 100).toFixed(1)}%; background: ${done ? 'var(--up)' : 'var(--ch3)'};` }))),
+        h('div', { class: 'n-val' }, h('b', { style: done ? 'color: var(--up);' : null }, done ? 'Atteint ✓' : nE(e.effort)), done ? null : h('span', { style: 'color: var(--muted);' }, 'par mois'))); })));
+  }
+  // Si je continue ainsi
+  if (S.envs.length) box.append(nWh('Si je continue ainsi', 'var(--ch3)', '5, 10 et 20 ans'), projCard());
   return box;
 }
 const B_ok = () => getBudget().rev > 0;
 
 /* ---------- MON PLAN ---------- */
 function vPlan() {
-  const K = keyFigures(), Y = nowYear(), M = nowMonth(), T = getStrategy(Y), B = K.B;
+  const Y = nowYear(), T = getStrategy(Y);
   const box = h('div', { class: 'n-view', style: '--cc: var(--ch4); --cl: var(--ch4-l);' }, nHead('Comment j’y arrive ?', 'Mon plan'));
-  // Vos versements programmés : achats réguliers et mises de côté
+  // 1. Les opérations du mois : achats, virements vers les livrets, provision, autres virements
+  const ops = monthPlan().filter(x => !x.maj), nDone = ops.filter(x => x.done).length, todo = ops.filter(x => !x.done);
+  box.append(nWh(`Opérations de ${MONTHS_L[nowMonth()]}`, 'var(--ch4)', '+ Ajouter', openAddOpMenu));
+  box.append(ops.length ? nTight(
+      h('div', { class: 'n-ops-h' }, h('b', { class: 'num' }, `${nDone} / ${ops.length}`), h('span', null, todo.length ? `${todo.length} opération${todo.length > 1 ? 's' : ''} à faire ce mois-ci` : 'Tout est fait ce mois-ci'),
+        h('div', { class: 'n-thin', style: 'flex-basis: 100%;' }, h('i', { style: `width: ${(nDone / ops.length * 100).toFixed(0)}%; background: var(--up);` }))),
+      ...[...todo, ...ops.filter(x => x.done)].map(x => todoRow(x, true)))
+    : nTight(nRow({ t: 'Aucune opération ce mois-ci', s: 'Programmez un achat, un virement vers un livret ou vers le compte joint : snowball vous le rappelle chaque mois.', onclick: openAddOpMenu, vs: h('span', { class: 'n-pill' }, 'Ajouter') })));
+  // 2. Ce qui revient chaque mois
   const grp = {};
   T.b.forEach(b => { const k = b.name + '|' + b.env; (grp[k] = grp[k] || { name: b.name, env: b.env, sym: b.sym, isin: b.isin, n: 0, amt: 0, kind: b.kind }).n++; grp[k].amt = Math.max(grp[k].amt, b.amt); });
-  const progs = Object.values(grp).sort((a, b) => b.amt * b.n - a.amt * a.n);
-  if (progs.length || T.p.length) {
-    const envN = id => { const e = S.envs.find(x => x.id === id); return e ? e.name : ''; };
-    box.append(nWh('Vos achats récurrents', 'var(--ch4)', `${Y}`));
+  const progs = Object.values(grp).sort((a, b) => b.amt * b.n - a.amt * a.n), envN = id => { const e = S.envs.find(x => x.id === id); return e ? e.name : ''; };
+  const ann = annMonthly(getBudget()), mo = S.mOps || [];
+  if (progs.length || T.p.length || mo.length || ann > 0) {
+    box.append(nWh('Ce qui revient chaque mois', 'var(--ch4)', `${Y}`));
     box.append(nTight(
-      ...progs.map(g => nRow({ lead: h('span', { class: 'n-todo-lg' }, lineLogo({ m: 1, sym: g.sym, name: g.name, kind: g.kind, isin: g.isin || ((S.envs.find(e => e.id === g.env) || { lines: [] }).lines.find(l => l.m && l.sym === g.sym) || {}).isin }, 36)), t: g.name, s: `${envN(g.env)} · ${g.n === 12 ? 'chaque mois' : g.n + ' mois sur 12'}`, v: nE(g.amt) + ' / mois' })),
-      ...T.p.map(pp => nRow({ lead: h('span', { class: 'n-todo-lg n-side' }, getIcon('wallet', 18)), t: `Mise de côté · ${pp.name}`, s: `vers ${envN(pp.env)}`, v: nE(pp.amt) + ' / mois' })),
+      ...progs.map(g => nRow({ lead: h('span', { class: 'n-todo-lg' }, lineLogo({ m: 1, sym: g.sym, name: g.name, kind: g.kind, isin: g.isin || ((S.envs.find(e => e.id === g.env) || { lines: [] }).lines.find(l => l.m && l.sym === g.sym) || {}).isin }, 36)), t: g.name, s: `${envN(g.env)} · ${g.n === 12 ? 'chaque mois' : g.n + ' fois dans l’année'}`, v: nE(g.amt) })),
+      ...T.p.map(pp => nRow({ lead: h('span', { class: 'n-todo-lg n-side' }, getIcon('wallet', 18)), t: `Virement · ${pp.name}`, s: `vers ${envN(pp.env)}`, v: nE(pp.amt) + ' / mois' })),
+      ...mo.map(o => nRow({ lead: h('span', { class: 'n-todo-lg n-side' }, getIcon('link', 18)), t: o.name, s: o.to ? 'vers ' + o.to : 'virement mensuel', v: nE(o.amt) + ' / mois', onclick: () => openOpModal(o) })),
+      ann > 0 ? nRow({ lead: h('span', { class: 'n-todo-lg n-side' }, getIcon('calendar', 18)), t: 'Provision des dépenses annuelles', s: (getBudget().annualBills || []).map(b => b.name).join(', '), v: nE(ann) + ' / mois', onclick: () => go('#/u') }) : null,
       h('div', { class: 'n-actions' },
         h('button', { class: 'n-pill', style: '--cc: var(--ch4); --cl: var(--ch4-l);', onclick: () => openAddBuyModal(Y) }, '+ Planifier un achat'),
-        h('button', { class: 'n-pill', onclick: () => openAddProvModal(Y) }, '+ Mise de côté'),
-        h('button', { class: 'n-pill', onclick: () => openManagePlanModal(Y) }, 'Modifier'))));
+        h('button', { class: 'n-pill', onclick: () => openAddProvModal(Y) }, '+ Virement livret'),
+        h('button', { class: 'n-pill', onclick: () => openOpModal() }, '+ Autre virement'),
+        T.b.length || T.p.length ? h('button', { class: 'n-pill', onclick: () => openManagePlanModal(Y) }, 'Modifier') : null)));
   }
-  if (!T.b.length && !T.p.length) box.append(nTight(nRow({ t: 'Programmez votre épargne', s: 'Un achat ou une mise de côté chaque mois : snowball vous le rappelle.', onclick: () => go('#/s/d'), vs: h('span', { class: 'n-pill' }, 'Commencer') })));
-  const P = passiveData();
-  if (P.tot > 0) {
-    box.append(nWh(sbT('Ce que votre snowball vous rapporte'), 'var(--up)', '12 mois'));
-    box.append(h('div', { class: 'n-card n-passive' }, h('div', { class: 'n-big num' }, `${sE(P.tot)} / an`), nSub(`soit ≈ ${nE(P.tot / 12)} par mois, sans rien faire`),
-      svgEl(passiveBarsH(P)),
-      P.div > 0 ? nRow({ t: 'Dividendes reçus', s: 'réels, 12 derniers mois', v: sE(P.div), vc: 'var(--up)' }) : null,
-      P.interest > 0 ? nRow({ t: 'Intérêts estimés', s: 'livrets, fonds euros', v: sE(P.interest), vc: 'var(--up)' }) : null,
-      nMore(sheetPassive)));
-  }
-  const dc = divCalCard(); if (dc) box.append(dc);
   box.append(nWh('Tout le détail'), nDetail('Plan complet', 'mois par mois, années précédentes et suivantes, mises de côté', '#/s/d'));
   return box;
 }
@@ -9393,75 +9375,10 @@ function vMoneyDetail() {
 }
 function vTarget() {
   const box = h('div', { class: 'n-view' }, nBack('#/a', 'Mon argent'), nHead('Vers où aller ?', 'Répartition visée'));
-  box.append(nWh('Allocation cible', null, 'Modifier', openTargetModal), allocCard());
+  box.append(nWh('Ma répartition', null, 'Modifier', openRcTargetModal), asIsCard());
   return box;
 }
 
-function allocShares() {
-  const a = agg(allLines()).v, o = {};
-  CLASSES.forEach(c => { o[c] = a > 0 ? agg(classEnvs(c).flatMap(e => e.lines)).v / a * 100 : 0; });
-  return o;
-}
-function allocCard() {
-  const T = S.target || {}, W = allocShares(), hasT = CLASSES.some(c => T[c] != null);
-  if (!hasT) return nTight(nRow({ t: 'Fixez votre allocation cible', s: 'La part que vous visez pour la Bourse, l’épargne, l’immobilier… snowball vous dira où placer vos prochains achats.', onclick: openTargetModal, vs: h('span', { class: 'n-pill' }, 'Définir') }));
-  const rows = CLASSES.filter(c => (T[c] || 0) > 0 || W[c] >= 0.5).map(c => ({ c, w: W[c], t: T[c] || 0, d: W[c] - (T[c] || 0) }));
-  const mx = Math.min(100, Math.max(10, ...rows.map(r => Math.max(r.w, r.t))) * 1.12);
-  const need = rows.slice().sort((x, y) => x.d - y.d)[0];
-  const nameOf = c => c === 'Épargne' ? 'l’épargne' : c === 'Immobilier' ? 'l’immobilier' : c === 'Autres' ? 'vos autres placements' : 'la ' + c;
-  return h('div', { class: 'n-card' },
-    ...rows.map(r => {
-      const gap = Math.abs(r.d) < 3 ? ['dans l’objectif', 'var(--up)'] : r.d > 0 ? [`${Math.round(r.d)} % de trop`, 'var(--warn)'] : [`il manque ${Math.round(-r.d)} %`, 'var(--down)'];
-      return h('div', { class: 'n-al' },
-        h('div', { class: 'n-al-h' }, h('span', null, h('i', { style: `background: ${KCOL[r.c]};` }), r.c),
-          h('span', { class: 'n-al-v' }, h('b', { class: 'num' }, `${Math.round(r.w)} %`), h('small', { style: `color: ${gap[1]};` }, `${gap[0]} · objectif ${Math.round(r.t)} %`))),
-        h('div', { class: 'n-al-t' },
-          h('i', { class: 'n-al-fill', style: `width: ${(Math.min(r.w, mx) / mx * 100).toFixed(1)}%; background: ${KCOL[r.c]};` }),
-          r.t > 0 ? h('i', { class: 'n-al-goal', style: `width: ${(Math.min(r.t, mx) / mx * 100).toFixed(1)}%; border-color: ${KCOL[r.c]};` }) : null));
-    }),
-    h('div', { class: 'n-al-leg' }, h('span', null, h('i', { class: 'full' }), 'Barre pleine = aujourd’hui'), h('span', null, h('i', { class: 'goal' }), 'Contour = objectif')),
-    need && need.d <= -3 ? h('div', { class: 'n-buy' }, 'Orientez vos prochains achats vers ', h('b', null, nameOf(need.c)), ' pour vous rapprocher de votre objectif, sans rien vendre.') : h('div', { class: 'n-buy' }, 'Votre répartition est proche de votre objectif.'));
-}
-function openTargetModal() {
-  const root = $('#modal-root'), close = () => { root.innerHTML = ''; };
-  const W = allocShares(), D = {};
-  CLASSES.forEach(c => { D[c] = Math.round((S.target || {})[c] || 0); });
-  const totEl = h('div', { class: 'n-tg-tot' }), vals = {}, ranges = {};
-  const upd = () => {
-    const t = CLASSES.reduce((a, c) => a + D[c], 0);
-    CLASSES.forEach(c => { vals[c].textContent = D[c] + ' %'; ranges[c].value = D[c]; ranges[c].style.background = `linear-gradient(90deg, ${KCOL[c]} ${D[c]}%, var(--surface-alt) ${D[c]}%)`; });
-    totEl.className = 'n-tg-tot ' + (t === 100 ? 'ok' : 'off');
-    totEl.textContent = t === 100 ? 'Total : 100 % ✓' : t < 100 ? `Total : ${t} % · il reste ${100 - t} % à répartir` : `Total : ${t} % · ${t - 100} % de trop`;
-  };
-  const rows = CLASSES.map(c => {
-    vals[c] = h('b', { class: 'num', style: `color: ${KCOL[c]};` });
-    ranges[c] = h('input', { type: 'range', min: 0, max: 100, step: 5, value: D[c], 'aria-label': 'Part visée ' + c, style: `accent-color: ${KCOL[c]};` });
-    ranges[c].oninput = () => { D[c] = +ranges[c].value; upd(); };
-    return h('div', { class: 'n-tg-row' },
-      h('div', { class: 'n-tg-h' }, h('span', null, h('i', { style: `background: ${KCOL[c]};` }), c), vals[c]),
-      ranges[c], h('small', null, `aujourd’hui ${Math.round(W[c])} %`));
-  });
-  const fit = () => {
-    const t = CLASSES.reduce((a, c) => a + D[c], 0); if (!t) return;
-    CLASSES.forEach(c => { D[c] = Math.round(D[c] * 100 / t); });
-    const diff = 100 - CLASSES.reduce((a, c) => a + D[c], 0), big = CLASSES.slice().sort((x, y) => D[y] - D[x])[0];
-    D[big] += diff; upd();
-  };
-  const m = h('div', { class: 'modal-overlay', onclick: ev => { if (ev.target === m) close(); } },
-    h('div', { class: 'modal-sheet', style: 'max-width: 480px;' },
-      h('div', { class: 'modal-header' }, h('div', { class: 'modal-title' }, 'Votre allocation cible'), h('button', { class: 'btn-icon-only', 'aria-label': 'Fermer', onclick: close }, getIcon('x', 16))),
-      h('div', { class: 'modal-body' },
-        h('div', { class: 'set-note' }, 'Faites glisser chaque curseur jusqu’à la part que vous visez. Le total doit faire 100 %.'),
-        ...rows, totEl,
-        h('button', { class: 'btn btn-outline btn-sm', style: 'margin-top: 8px;', onclick: fit }, 'Ajuster à 100 %')),
-      h('div', { class: 'modal-footer' },
-        h('button', { class: 'btn btn-secondary', onclick: close }, 'Annuler'),
-        h('button', { class: 'btn btn-primary', onclick: () => {
-          const T = {}; CLASSES.forEach(c => { if (D[c] > 0) T[c] = D[c]; });
-          S.target = T; save(); close(); toast('Allocation cible enregistrée'); render();
-        } }, 'Enregistrer'))));
-  root.replaceChildren(m); upd();
-}
 
 const withTop = (top, view) => { const d = h('div', null); if (top) d.append(top); d.append(view); return d; };
 
@@ -9509,7 +9426,7 @@ function render() {
   const views = {
     '': vToday,
     'a': () => r[1] === 'd' ? vMoneyDetail() : r[1] === 't' ? vTarget() : vMoney(),
-    'b': vBall,
+    'b': vProjects,
     'h': vHealth,
     'c': () => vClass(r[1]),
     'e': () => vEnv(r[1]),
@@ -9579,7 +9496,7 @@ window.addEventListener('hashchange', () => {
 });
 
 /* ==================== CONFIANCE ET CONFORT (v63) ==================== */
-const APP_VERSION = 75;
+const APP_VERSION = 77;
 
 // --- Mode discret : masque tous les montants en euros affichés (l'appli et ses fenêtres), sans toucher aux données
 const MASK_RE = /(?:[−+–-]\s?)?\d[\d   .,]*\s?(?:k€|€)/g;
