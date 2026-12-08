@@ -144,7 +144,7 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     await p.evaluate(() => { location.hash = '#/a'; }); await p.waitForTimeout(250);
     ok(await p.locator('.n-fresh').count() === 1, 'Mon argent : date de mise à jour des cours et des soldes');
     await p.evaluate(() => openAboutModal()); await p.waitForTimeout(150);
-    ok(/Version 75/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
+    ok(/Version 78/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
     const tap = async c => { for (const k of c) await p.click(`#lock .lk-k[aria-label="${k}"]`); await p.waitForTimeout(250); };
     await p.evaluate(() => { $('#modal-root').innerHTML = ''; openPinModal(); }); await p.waitForTimeout(150);
     ok(/Choisissez un code/.test(await p.locator('#lock').innerText()), 'code : création avec le pavé numérique');
@@ -209,6 +209,16 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     ok(await p.locator('#app .n-row .n-todo-lg .lg').count() >= 2 && await p.locator('#app .n-tag').count() === 0, 'Mon plan : logos des actions et ETF (plus de pastilles ACT / ETF / CÔTÉ)');
     ok(/Supprimer ce compte/.test(await txt('#/e/' + await p.evaluate(() => S.envs[0].id))), 'page d’un compte : « Supprimer ce compte »');
     ok(await p.evaluate(() => getComputedStyle(document.querySelector('.section-title')).textTransform) === 'none', 'titres de section au style des onglets'); }
+  // 4 sexies. Version 78 : les principes de Warren Buffett
+  { await p.evaluate(() => { $('#modal-root').innerHTML = ''; location.hash = '#/a'; }); await p.waitForTimeout(300);
+    ok(await p.locator('#wb-btn').count() === 1 && await p.locator('#wb-btn .wb-q').innerText() === '?' && await p.locator('#wb-btn').isVisible(), 'bouton Warren Buffett en bas à droite, avec un point d’interrogation');
+    const bb = await p.locator('#wb-btn').boundingBox(), nb = await p.locator('.bottom-nav').boundingBox();
+    ok(bb.x + bb.width > 330 && bb.y + bb.height <= nb.y, 'bouton Warren Buffett au-dessus de la barre du bas, à droite');
+    await p.click('#wb-btn'); await p.waitForTimeout(250);
+    ok(/Les principes de Warren Buffett/.test(await p.locator('#modal-root').innerText()) && await p.locator('#modal-root .wb-item').count() === 12, 'fenêtre des 12 principes de Warren Buffett');
+    await p.evaluate(() => { location.hash = '#/s'; }); await p.waitForTimeout(250);
+    ok(await p.locator('#wb-btn').count() === 1, 'bouton Warren Buffett présent une seule fois sur chaque écran');
+    await p.evaluate(() => { $('#modal-root').innerHTML = ''; }); }
   // 5. Thème sombre et persistance
   await p.evaluate(() => { S.theme = 'dark'; save(); applyTheme(); });
   ok(await p.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'thème sombre');

@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## Version 78 — les principes de Warren Buffett
+- Petit bouton rond **en bas à droite** (au-dessus de la barre du bas, sur tous les écrans) : portrait dessiné et stylisé de Warren Buffett (cheveux blancs, grands sourcils, grandes lunettes) avec un **point d'interrogation**.
+- En le touchant : fenêtre **« Les principes de Warren Buffett »**, 12 grandes règles expliquées en mots simples (comprendre ce qu'on achète, une action = un morceau d'entreprise, ne pas perdre d'argent, long terme, effet boule de neige, prix et valeur, garder son calme dans les crises, réserve d'argent, éviter les dettes chères, se méfier des frais, patience, investir en soi), avec quelques citations traduites.
+- Tests : 139 + 171, tous verts (4 nouveaux contrôles).
+
 ## Version 77 annulée (à la demande)
 - La version 77 (appli recentrée sur la liste de fonctionnalités) ne convient pas : retour à la version 75, à l'identique. Le détail de la v77 reste ci-dessous pour mémoire.
 

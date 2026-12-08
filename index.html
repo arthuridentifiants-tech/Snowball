@@ -508,6 +508,17 @@ input:focus, select:focus, textarea:focus {
 }
 .seg-bar i { display: block; height: 100%; border-radius: 3px; min-width: 3px; }
 
+.wb-btn { position: fixed; right: 14px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); z-index: 60; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); box-shadow: 0 6px 18px rgba(15, 23, 40, .16); padding: 0; cursor: pointer; display: grid; place-items: center; transition: transform .15s ease; }
+.wb-btn:active { transform: scale(.94); }
+.wb-btn svg { width: 46px; height: 46px; display: block; }
+.wb-q { position: absolute; top: -3px; right: -3px; width: 20px; height: 20px; border-radius: 50%; background: var(--ch1); color: #fff; font-size: 12.5px; font-weight: 800; display: grid; place-items: center; border: 2px solid var(--surface); line-height: 1; }
+.wb-list { counter-reset: wb; display: grid; gap: 10px; margin-top: 14px; }
+.wb-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: var(--surface-alt); }
+.wb-item::before { counter-increment: wb; content: counter(wb); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--ch1); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+.wb-item b { display: block; font-size: 15px; color: var(--ink); line-height: 1.35; }
+.wb-item span { display: block; margin-top: 3px; font-size: 13.5px; color: var(--ink-secondary); line-height: 1.45; }
+.wb-item em { display: block; margin-top: 5px; font-size: 12.5px; color: var(--muted); font-style: italic; }
+.wb-head { display: flex; align-items: center; gap: 12px; } .wb-head svg { width: 56px; height: 56px; flex: none; }
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -9541,7 +9552,46 @@ function render() {
   updateRelayStatusBadge();
 }
 
+/* ---------- Les principes de Warren Buffett (petit bouton en bas à droite) ---------- */
+// Portrait dessiné, stylisé : cheveux blancs sur les côtés, grandes lunettes, sourire
+const WB_FACE = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#E8EEFF"/>
+<ellipse cx="11" cy="27" rx="2.8" ry="3.8" fill="#E9BC98"/><ellipse cx="37" cy="27" rx="2.8" ry="3.8" fill="#E9BC98"/>
+<path d="M12.5 26c0-10 4.8-15.5 11.5-15.5S35.5 16 35.5 26c0 8.5-5 14.5-11.5 14.5S12.5 34.5 12.5 26z" fill="#F6D3B3"/>
+<path d="M12 27c-1.2-5 .3-9.5 3.6-11.6-.6 2.6-.4 5 .4 7.2-1.6.6-3 2.2-4 4.4zM36 27c1.2-5-.3-9.5-3.6-11.6.6 2.6.4 5-.4 7.2 1.6.6 3 2.2 4 4.4z" fill="#F4F5F8" stroke="#C5CAD4" stroke-width=".7" stroke-linejoin="round"/>
+<path d="M16.5 14.5c2.5-2.6 6-3.6 9.5-3.2 2.6.3 4.6 1.4 6 3-3.2-1.2-7-1.6-10.4-.8-1.9.4-3.6.8-5.1 1z" fill="#F4F5F8" stroke="#C5CAD4" stroke-width=".6" stroke-linejoin="round"/>
+<path d="M15.6 21.2c1.8-1.5 4.4-1.7 6.4-.6M26 20.6c2-1.1 4.6-.9 6.4.6" stroke="#8D94A2" stroke-width="2" fill="none" stroke-linecap="round"/>
+<rect x="14.6" y="22.6" width="8.6" height="7.4" rx="3.2" fill="#fff" fill-opacity=".6" stroke="#1F2433" stroke-width="1.7"/><rect x="24.8" y="22.6" width="8.6" height="7.4" rx="3.2" fill="#fff" fill-opacity=".6" stroke="#1F2433" stroke-width="1.7"/>
+<path d="M23.2 25.2h1.6M14.6 25l-2.4-.8M33.4 25l2.4-.8" stroke="#1F2433" stroke-width="1.4" stroke-linecap="round"/><circle cx="18.9" cy="26.5" r="1.25" fill="#1F2433"/><circle cx="29.1" cy="26.5" r="1.25" fill="#1F2433"/>
+<path d="M24.3 29.6c-.9 1.6-1.2 2.8-.1 3.3" stroke="#D49F7E" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+<path d="M19 34.6c3.2 3 6.8 3 10 0" stroke="#9A4F3A" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M17.6 33.4c.6.4.8 1 .7 1.6M30.4 33.4c-.6.4-.8 1-.7 1.6" stroke="#E2B08F" stroke-width=".9" fill="none" stroke-linecap="round"/></svg>`;
+const WB_RULES = [
+  ['N’investissez que dans ce que vous comprenez.', 'Si vous ne savez pas expliquer en deux phrases comment une entreprise gagne de l’argent, passez votre chemin.', '« Ne jamais investir dans une affaire que vous ne comprenez pas. »'],
+  ['Une action, c’est un morceau d’entreprise.', 'Pas un ticket de loto qui clignote à l’écran : vous devenez copropriétaire d’une vraie affaire, avec ses clients et ses bénéfices.', null],
+  ['Règle n° 1 : ne pas perdre d’argent.', 'Règle n° 2 : ne pas oublier la règle n° 1. Avant de rêver au gain, demandez-vous ce que vous pouvez perdre.', null],
+  ['Pensez en années, pas en jours.', 'Il garde ses meilleures entreprises des dizaines d’années. Les hauts et les bas de la semaine ne comptent pas.', '« Si vous n’êtes pas prêt à garder une action 10 ans, ne la gardez pas 10 minutes. »'],
+  ['Le temps fait grossir la boule de neige.', 'Les gains produisent à leur tour des gains : plus on commence tôt, plus la boule grossit toute seule. Sa biographie s’appelle d’ailleurs « The Snowball ».', '« Trouvez une neige bien collante et une très longue pente. »'],
+  ['Le prix, c’est ce que vous payez ; la valeur, c’est ce que vous obtenez.', 'Une bonne entreprise peut être trop chère. Attendez un prix raisonnable plutôt que de suivre l’engouement.', null],
+  ['Ayez peur quand tout le monde est euphorique, et soyez confiant quand tout le monde a peur.', 'Les soldes en Bourse arrivent pendant les crises : ce n’est pas le moment de tout vendre.', null],
+  ['Gardez toujours de l’argent de côté.', 'Une réserve disponible évite de vendre au pire moment et permet de saisir les occasions.', null],
+  ['Évitez les dettes chères.', 'Un crédit à la consommation ou une carte à 18 % fait fondre votre épargne plus vite que n’importe quel placement ne la fait grossir.', null],
+  ['Méfiez-vous des frais.', 'Pour la plupart des gens, il conseille un fonds indiciel peu cher, acheté régulièrement, plutôt que des produits compliqués et coûteux.', null],
+  ['Soyez patient.', 'Les meilleures décisions sont souvent de ne rien faire. Pas besoin d’agir tous les jours pour bien investir.', '« La Bourse transfère l’argent des impatients vers les patients. »'],
+  ['Le meilleur investissement, c’est vous-même.', 'Apprendre, lire, progresser dans son métier : personne ne peut vous retirer ce que vous savez.', null]];
+function sheetBuffett() {
+  openSheet('Les principes de Warren Buffett', null, [
+    h('div', { class: 'wb-head' }, svgEl(WB_FACE), h('p', { class: 'n-lead', style: 'margin: 0;' }, 'L’un des investisseurs les plus célèbres au monde. Ses grandes règles, en mots simples.')),
+    h('div', { class: 'wb-list' }, ...WB_RULES.map(([t, s, q]) => h('div', { class: 'wb-item' }, h('div', null, h('b', null, t), h('span', null, s), q ? h('em', null, q) : null)))),
+    nNote('Citations traduites et simplifiées. Repères pédagogiques, pas des conseils en investissement.')]);
+}
+function wbButton() {
+  if (document.getElementById('wb-btn')) return;
+  const b = h('button', { id: 'wb-btn', class: 'wb-btn', 'aria-label': 'Les principes de Warren Buffett', title: 'Les principes de Warren Buffett', onclick: sheetBuffett });
+  b.innerHTML = WB_FACE; b.append(h('span', { class: 'wb-q' }, '?'));
+  document.body.append(b);
+}
+
 function updateNav(k) {
+  wbButton();
   const activeIdx = ['', 'b', 'h'].includes(k) ? 0 : ['n', 'u'].includes(k) ? 2 : k === 'g' ? 3 : k === 's' ? 4 : 1;
   
   const pendingBuysCount = (S.st && S.st[nowYear()] ? S.st[nowYear()].b.filter(b => isDueBuy(b, nowYear())).length : 0) + pendProv(nowYear()).length;
@@ -9579,7 +9629,7 @@ window.addEventListener('hashchange', () => {
 });
 
 /* ==================== CONFIANCE ET CONFORT (v63) ==================== */
-const APP_VERSION = 75;
+const APP_VERSION = 78;
 
 // --- Mode discret : masque tous les montants en euros affichés (l'appli et ses fenêtres), sans toucher aux données
 const MASK_RE = /(?:[−+–-]\s?)?\d[\d   .,]*\s?(?:k€|€)/g;

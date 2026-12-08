@@ -110,6 +110,9 @@ Les numéros entre parenthèses renvoient au catalogue `prototype/catalogue-widg
 ### Barre du haut
 Logo snowball · actualiser les cours · **bouton « ✦ IA »** · bouton **+** (Ajouter : compte, titre, crédit, dépense, projet, achat mensuel) · Réglages.
 
+### Bouton Warren Buffett (v78)
+Bouton rond fixe en bas à droite (`wbButton()`, appelé par `updateNav`, id `#wb-btn`, portrait SVG `WB_FACE` + pastille « ? »). Il ouvre `sheetBuffett()` : 12 principes vulgarisés (`WB_RULES` : titre, explication, citation facultative). Caché par le questionnaire d'accueil et les fenêtres.
+
 ### Accueil (dans l'ordre)
 1. Carte « Reprendre votre parcours » si le questionnaire est inachevé (21).
 2. **Votre boule de neige** (23, 24) : patrimoine net, variation 30 jours et 12 mois, **courbe** avec périodes 1M/3M/6M/1A/Max (les périodes plus longues que l'historique sont grisées) et bouton **« Par classe »** (une courbe par classe d'actifs + total en pointillé, légende cliquable). Bouton « Projeter › » vers la projection (96, 97).
