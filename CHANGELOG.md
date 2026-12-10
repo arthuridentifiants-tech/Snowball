@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## Version 82 — petit jeu retiré
+- Le petit jeu « Qui gagne le plus ? » (v80-81) est **retiré** à ta demande : l'étape 1 recommence directement par vos projets.
+- Écran d'ouverture de l'étape 1, plus court : « Commençons par vos projets : un montant et une date suffisent. snowball calculera ensuite ce qu'il faut mettre de côté chaque mois. »
+- Aucune donnée modifiée.
+- Tests : 139 + 174, tous verts (contrôles du jeu retirés avec le jeu, contrôle de l'écran d'ouverture adapté).
+
 ## Version 81 — « Qui gagne le plus ? »
 - Le petit jeu ne parle plus de « riche » : la question devient **« Qui gagne le plus ? »** (écran d'ouverture, titre, consigne et messages). C'est une question piège : on pense à Mathilde, mais au bout du mois c'est Hugo qui garde le plus.
 - Sur les cartes, « Gagne / Dépense » deviennent « Revenus / Dépenses » pour éviter la confusion.
