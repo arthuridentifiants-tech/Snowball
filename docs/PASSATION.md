@@ -158,7 +158,7 @@ Animations « Tout commence petit » et « … voire fondre » (1, 2), bienvenue
 ---
 
 
-**Ordre depuis la v79** : welcome, melt, why, how → **g** (projets : `g-intro` qui annonce le jeu, `g-quiz` (v80 : jeu « Qui est le plus riche ? », dessins SVG dans `WZQ_ART`, réponse gardée dans `WZ_DRAFT.quiz`), `g-goals` sans choix de comptes) → **p** (comptes, crédits, puis `p-link` : rattacher chaque projet à ses comptes, seulement s'il y a des projets et des comptes ; `p-sum`) → **c** (frais, budget, `c-sum` avec la vérification des projets) → **s** (plan) → **u** (profil facultatif) → end. `WZ_CH` et `wzChapter` sont dans cet ordre (g = 0, p = 1, c = 2, s = 3).
+**Ordre depuis la v79** : welcome, melt, why, how → **g** (projets : `g-intro` qui annonce le jeu, `g-quiz` (v80-81 : jeu « Qui gagne le plus ? », dessins SVG dans `WZQ_ART`, réponse gardée dans `WZ_DRAFT.quiz`), `g-goals` sans choix de comptes) → **p** (comptes, crédits, puis `p-link` : rattacher chaque projet à ses comptes, seulement s'il y a des projets et des comptes ; `p-sum`) → **c** (frais, budget, `c-sum` avec la vérification des projets) → **s** (plan) → **u** (profil facultatif) → end. `WZ_CH` et `wzChapter` sont dans cet ordre (g = 0, p = 1, c = 2, s = 3).
 ## 6. Système de logos
 
 - **Banques et plateformes** : `BANK_GROUPS` (≈ 180 établissements en 8 catégories : banques, banques en ligne, courtiers, assurance vie/PER, épargne salariale, crypto, immobilier/SCPI/crowdfunding, or). Choix via `openBankPicker` (recherche en haut, fixe, compatible clavier ; les établissements peu connus sans logo disparaissent ; 20 grands toujours affichés : `BANK_MAJOR`). Choix possible dans le questionnaire, à la création d'un compte (+) et sur la page du compte.

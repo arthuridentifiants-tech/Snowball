@@ -39,8 +39,9 @@ const ok = (name, cond, extra) => { results.push([cond ? 'PASS' : 'FAIL', name, 
   await next(); ok('g-intro', (await title()) === 'Ce qui compte pour vous', await title());
   ok('g-intro: étape 1 sur 4 et annonce du petit jeu', (await page.textContent('.wz-kicker')) === 'Étape 1 sur 4' && /un petit jeu/.test(await page.textContent('#wz-root')));
   await shot('04-cover1');
-  // v80 : petit jeu « Qui est le plus riche ? » avant les projets
-  await next(); ok('quiz: titre', (await title()) === 'Qui est le plus riche ?', await title());
+  // v80-81 : petit jeu « Qui gagne le plus ? » avant les projets
+  await next(); ok('quiz: titre', (await title()) === 'Qui gagne le plus ?', await title());
+  ok('quiz: le mot « riche » n’apparaît pas', !/riche/i.test(await page.textContent('#wz-root')) && /Revenus[\s\S]*Dépenses/.test(await page.textContent('.wzq')));
   ok('quiz: 3 personnages dessinés (Mathilde, Lucas, Hugo)', (await page.$$('.wzq-card svg')).length === 3 && /Mathilde[\s\S]*Lucas[\s\S]*Hugo/.test(await page.textContent('.wzq')));
   ok('quiz: revenus et dépenses affichés', /8\s900\s€[\s\S]*8\s890\s€[\s\S]*1\s500\s€[\s\S]*1\s580\s€[\s\S]*1\s900\s€[\s\S]*1\s650\s€/.test(await page.textContent('.wzq')));
   ok('quiz: impossible de continuer sans répondre', await page.$eval('.wz-cta', x => x.disabled) && !(await page.$('.wzq-quote')));

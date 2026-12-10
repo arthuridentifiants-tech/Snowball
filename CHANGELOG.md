@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## Version 81 — « Qui gagne le plus ? »
+- Le petit jeu ne parle plus de « riche » : la question devient **« Qui gagne le plus ? »** (écran d'ouverture, titre, consigne et messages). C'est une question piège : on pense à Mathilde, mais au bout du mois c'est Hugo qui garde le plus.
+- Sur les cartes, « Gagne / Dépense » deviennent « Revenus / Dépenses » pour éviter la confusion.
+- La phrase finale sur la richesse est inchangée.
+- Tests : 139 + 183, tous verts (contrôle du titre adapté, 1 contrôle ajouté : pas de « riche » dans le jeu).
+
 ## Version 80 — petit jeu « Qui est le plus riche ? »
 - L'étape 1 du parcours d'accueil commence par un **petit jeu** : trois personnages inuits dessinés (parka à capuche bordée de fourrure, igloo et flocons de neige) — **Mathilde** (gagne 8 900 €, dépense 8 890 € par mois), **Lucas** (1 500 € / 1 580 €) et **Hugo** (1 900 € / 1 650 €).
 - On touche celui qu'on pense le plus riche : la marge de chacun apparaît (+ 10 €, il manque 80 €, + 250 €), Hugo est entouré en vert, avec un message « Bravo ! » ou une explication si la réponse est fausse.

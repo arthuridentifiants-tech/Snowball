@@ -7630,9 +7630,9 @@ const WZ_STEPS = {
   },
 
   /* ===== 1 · Ce qui compte pour vous (vos projets) ===== */
-  'g-intro': () => wzCover(0, 'Avant de parler de vos projets, un petit jeu : qui est le plus riche ?'),
+  'g-intro': () => wzCover(0, 'Avant de parler de vos projets, un petit jeu : qui gagne le plus ?'),
 
-  // v80 : petit jeu « Qui est le plus riche ? » (personnages inuits, igloo et flocons)
+  // v80-81 : petit jeu « Qui gagne le plus ? » (personnages inuits, igloo et flocons)
   'g-quiz': () => {
     const Q = WZ_DRAFT.quiz = WZ_DRAFT.quiz || { pick: null };
     const P = [
@@ -7651,21 +7651,21 @@ const WZ_STEPS = {
         art,
         h('div', { class: 'wzq-tx' },
           h('b', null, p.n),
-          h('div', { class: 'wzq-kv' }, h('span', null, 'Gagne'), h('em', null, `${eur(p.in)} / mois`)),
-          h('div', { class: 'wzq-kv' }, h('span', null, 'Dépense'), h('em', null, `${eur(p.out)} / mois`)),
+          h('div', { class: 'wzq-kv' }, h('span', null, 'Revenus'), h('em', null, `${eur(p.in)} / mois`)),
+          h('div', { class: 'wzq-kv' }, h('span', null, 'Dépenses'), h('em', null, `${eur(p.out)} / mois`)),
           done ? h('div', { class: 'wzq-mar' }, h('span', null, m < 0 ? 'Il lui manque' : 'Il lui reste'),
             h('b', { style: `color: var(${m < 0 ? '--down' : '--up'})` }, `${m < 0 ? '' : '+ '}${eur(m)} / mois`)) : null,
           done ? h('div', { class: 'wzq-bar' }, h('i', { style: `width: ${Math.max(4, Math.min(100, Math.abs(m) / 250 * 100))}%; background: var(${m < 0 ? '--down' : '--up'})` })) : null));
     };
     const msg = {
-      H: 'Bravo ! Hugo gagne près de 5 fois moins que Mathilde, mais il lui reste 25 fois plus chaque mois.',
-      M: 'Pas tout à fait : Mathilde gagne beaucoup, mais elle dépense presque tout. Il ne lui reste que 10 € par mois. Le plus riche, c’est Hugo : il lui reste 250 € chaque mois.',
-      L: 'Pas tout à fait : Lucas dépense plus qu’il ne gagne, il lui manque 80 € chaque mois. Le plus riche, c’est Hugo : il lui reste 250 € chaque mois.'
+      H: 'Bravo ! Hugo a des revenus près de 5 fois plus petits que Mathilde, mais au bout du mois, c’est lui qui gagne le plus : il lui reste 25 fois plus.',
+      M: 'Pas tout à fait : Mathilde gagne beaucoup, mais elle dépense presque tout. Il ne lui reste que 10 € par mois. Celui qui gagne le plus au bout du mois, c’est Hugo : il lui reste 250 €.',
+      L: 'Pas tout à fait : Lucas dépense plus qu’il ne gagne, il lui manque 80 € chaque mois. Celui qui gagne le plus au bout du mois, c’est Hugo : il lui reste 250 €.'
     };
     return {
       kicker: 'Petit jeu',
-      title: 'Qui est le plus riche ?',
-      lead: done ? null : 'Touchez la personne qui, selon vous, est la plus riche.',
+      title: 'Qui gagne le plus ?',
+      lead: done ? null : 'Touchez la personne qui, selon vous, gagne le plus.',
       body: [
         h('div', { class: 'wzq' }, ...P.map(card)),
         done ? wzNote(msg[Q.pick], Q.pick === 'H' ? 'ok' : 'warn') : null,
@@ -9692,7 +9692,7 @@ window.addEventListener('hashchange', () => {
 });
 
 /* ==================== CONFIANCE ET CONFORT (v63) ==================== */
-const APP_VERSION = 80;
+const APP_VERSION = 81;
 
 // --- Mode discret : masque tous les montants en euros affichés (l'appli et ses fenêtres), sans toucher aux données
 const MASK_RE = /(?:[−+–-]\s?)?\d[\d   .,]*\s?(?:k€|€)/g;
