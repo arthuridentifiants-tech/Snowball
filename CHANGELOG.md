@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Version 80 — petit jeu « Qui est le plus riche ? »
+- L'étape 1 du parcours d'accueil commence par un **petit jeu** : trois personnages inuits dessinés (parka à capuche bordée de fourrure, igloo et flocons de neige) — **Mathilde** (gagne 8 900 €, dépense 8 890 € par mois), **Lucas** (1 500 € / 1 580 €) et **Hugo** (1 900 € / 1 650 €).
+- On touche celui qu'on pense le plus riche : la marge de chacun apparaît (+ 10 €, il manque 80 €, + 250 €), Hugo est entouré en vert, avec un message « Bravo ! » ou une explication si la réponse est fausse.
+- Puis la phrase : « La richesse, c'est d'avoir de la marge chaque mois. La vraie richesse, c'est d'utiliser cette marge pour concrétiser vos projets de vie. » Le bouton « Mes projets » mène à la suite.
+- L'écran d'ouverture de l'étape 1 annonce simplement le jeu (l'ancien texte sur le sens de l'épargne est remplacé).
+- Aucune donnée existante modifiée.
+- Tests : 139 + 182, tous verts. Test du parcours d'accueil adapté (texte d'ouverture, changement voulu) et 8 contrôles ajoutés pour le jeu.
+
 ## Version 79 — le parcours d'accueil commence par les projets
 - Nouvel ordre des 4 étapes : **1 Ce qui compte pour vous** (vos projets) → **2 Ce que vous avez** → **3 Ce que vous dépensez** → **4 Votre plan**, puis la partie facultative « Et vous ». L'écran « En quatre étapes, vous saurez », les numéros d'étape, la barre de progression et la carte « Reprendre votre parcours » suivent le nouvel ordre.
 - Écran d'ouverture de l'étape 1 : « Votre épargne n'a qu'une raison d'être : servir ce qui compte pour vous. Une maison, des enfants, un voyage, une retraite sereine, du temps pour les vôtres. Le but n'est pas d'accumuler pour accumuler, mais de financer votre vie. »

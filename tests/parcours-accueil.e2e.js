@@ -37,8 +37,20 @@ const ok = (name, cond, extra) => { results.push([cond ? 'PASS' : 'FAIL', name, 
   await next(); ok('how', (await title()) === 'Vos données restent chez vous'); await shot('03-how');
   // v79 : le parcours commence par les projets (sans choisir de compte), avec la phrase sur le sens de l'épargne
   await next(); ok('g-intro', (await title()) === 'Ce qui compte pour vous', await title());
-  ok('g-intro: étape 1 sur 4 et phrase sur le sens de l’épargne', (await page.textContent('.wz-kicker')) === 'Étape 1 sur 4' && /n’a qu’une raison d’être/.test(await page.textContent('#wz-root')) && /pas d’accumuler pour accumuler/.test(await page.textContent('#wz-root')));
+  ok('g-intro: étape 1 sur 4 et annonce du petit jeu', (await page.textContent('.wz-kicker')) === 'Étape 1 sur 4' && /un petit jeu/.test(await page.textContent('#wz-root')));
   await shot('04-cover1');
+  // v80 : petit jeu « Qui est le plus riche ? » avant les projets
+  await next(); ok('quiz: titre', (await title()) === 'Qui est le plus riche ?', await title());
+  ok('quiz: 3 personnages dessinés (Mathilde, Lucas, Hugo)', (await page.$$('.wzq-card svg')).length === 3 && /Mathilde[\s\S]*Lucas[\s\S]*Hugo/.test(await page.textContent('.wzq')));
+  ok('quiz: revenus et dépenses affichés', /8\s900\s€[\s\S]*8\s890\s€[\s\S]*1\s500\s€[\s\S]*1\s580\s€[\s\S]*1\s900\s€[\s\S]*1\s650\s€/.test(await page.textContent('.wzq')));
+  ok('quiz: impossible de continuer sans répondre', await page.$eval('.wz-cta', x => x.disabled) && !(await page.$('.wzq-quote')));
+  await shot('04b-quiz');
+  await page.click('[data-quiz="M"]'); await page.waitForTimeout(80);
+  ok('quiz: mauvaise réponse (Mathilde) expliquée, Hugo désigné', /Pas tout à fait[\s\S]*10 €/.test(await page.textContent('.wz-note')) && await page.$eval('[data-quiz="H"]', x => x.classList.contains('good')) && await page.$eval('[data-quiz="M"]', x => x.classList.contains('bad')));
+  ok('quiz: marges révélées (+10, 80 manquants, +250)', /\+ 10 €[\s\S]*manque[\s\S]*80 €[\s\S]*\+ 250 €/.test(await page.textContent('.wzq')));
+  ok('quiz: la phrase sur la richesse, sans la liberté', /La richesse, c’est d’avoir de la marge chaque mois\.[\s\S]*La vraie richesse, c’est d’utiliser cette marge pour concrétiser vos projets de vie\./.test(await page.textContent('.wzq-quote')) && !/libert/i.test(await page.textContent('#wz-root')));
+  ok('quiz: bouton « Mes projets » actif', !(await page.$eval('.wz-cta', x => x.disabled)) && (await page.textContent('.wz-cta')).trim() === 'Mes projets');
+  await shot('04c-quiz-answer');
   await next(); ok('goal type (multi)', (await title()) === 'Quels projets vous tiennent à cœur ?');
   ok('continue disabled with no goal', await page.$eval('.wz-cta', x => x.disabled));
   await page.click('.wz-choice:has-text("Voyage")'); await page.click('.wz-choice:has-text("Voiture")'); await shot('16-goal-type');
