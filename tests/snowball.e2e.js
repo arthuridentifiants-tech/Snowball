@@ -144,7 +144,7 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     await p.evaluate(() => { location.hash = '#/a'; }); await p.waitForTimeout(250);
     ok(await p.locator('.n-fresh').count() === 1, 'Mon argent : date de mise à jour des cours et des soldes');
     await p.evaluate(() => openAboutModal()); await p.waitForTimeout(150);
-    ok(/Version 78/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
+    ok(/Version 79/.test(await p.locator('#modal-root').innerText()) && /restent chez vous/.test(await p.locator('#modal-root').innerText()), 'écran Confidentialité et à propos');
     const tap = async c => { for (const k of c) await p.click(`#lock .lk-k[aria-label="${k}"]`); await p.waitForTimeout(250); };
     await p.evaluate(() => { $('#modal-root').innerHTML = ''; openPinModal(); }); await p.waitForTimeout(150);
     ok(/Choisissez un code/.test(await p.locator('#lock').innerText()), 'code : création avec le pavé numérique');
@@ -209,7 +209,7 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'P
     ok(await p.locator('#app .n-row .n-todo-lg .lg').count() >= 2 && await p.locator('#app .n-tag').count() === 0, 'Mon plan : logos des actions et ETF (plus de pastilles ACT / ETF / CÔTÉ)');
     ok(/Supprimer ce compte/.test(await txt('#/e/' + await p.evaluate(() => S.envs[0].id))), 'page d’un compte : « Supprimer ce compte »');
     ok(await p.evaluate(() => getComputedStyle(document.querySelector('.section-title')).textTransform) === 'none', 'titres de section au style des onglets'); }
-  // 4 sexies. Version 78 : les principes de Warren Buffett
+  // 4 sexies. Version 79 : les principes de Warren Buffett
   { await p.evaluate(() => { $('#modal-root').innerHTML = ''; location.hash = '#/a'; }); await p.waitForTimeout(300);
     ok(await p.locator('#wb-btn').count() === 1 && await p.locator('#wb-btn .wb-q').innerText() === '?' && await p.locator('#wb-btn').isVisible(), 'bouton Warren Buffett en bas à droite, avec un point d’interrogation');
     const bb = await p.locator('#wb-btn').boundingBox(), nb = await p.locator('.bottom-nav').boundingBox();

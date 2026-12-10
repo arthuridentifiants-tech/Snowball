@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Version 79 — le parcours d'accueil commence par les projets
+- Nouvel ordre des 4 étapes : **1 Ce qui compte pour vous** (vos projets) → **2 Ce que vous avez** → **3 Ce que vous dépensez** → **4 Votre plan**, puis la partie facultative « Et vous ». L'écran « En quatre étapes, vous saurez », les numéros d'étape, la barre de progression et la carte « Reprendre votre parcours » suivent le nouvel ordre.
+- Écran d'ouverture de l'étape 1 : « Votre épargne n'a qu'une raison d'être : servir ce qui compte pour vous. Une maison, des enfants, un voyage, une retraite sereine, du temps pour les vôtres. Le but n'est pas d'accumuler pour accumuler, mais de financer votre vie. »
+- Les projets se saisissent sans compte (type, nom, montant, date). Les comptes qui financent chaque projet se cochent sur un **nouvel écran à la fin de l'étape 2** (« Avec quelle épargne financer vos projets ? »), avec la possibilité de le faire plus tard.
+- La vérification « vos projets demandent X € par mois : vous le pouvez / il manque » se fait à la fin de l'étape 3, sur « Chaque mois, il vous reste ».
+- Aucune donnée existante modifiée.
+- Tests : 139 + 174, tous verts. Test du parcours d'accueil adapté au nouvel ordre (changement voulu) et 3 contrôles ajoutés (phrase, rattachement des comptes, vérification des projets).
+
 ## Version 78 — les principes de Warren Buffett
 - Petit bouton rond **en bas à droite** (au-dessus de la barre du bas, sur tous les écrans) : portrait dessiné et stylisé de Warren Buffett (cheveux blancs, grands sourcils, grandes lunettes) avec un **point d'interrogation**.
 - En le touchant : fenêtre **« Les principes de Warren Buffett »**, 12 grandes règles expliquées en mots simples (comprendre ce qu'on achète, une action = un morceau d'entreprise, ne pas perdre d'argent, long terme, effet boule de neige, prix et valeur, garder son calme dans les crises, réserve d'argent, éviter les dettes chères, se méfier des frais, patience, investir en soi), avec quelques citations traduites.

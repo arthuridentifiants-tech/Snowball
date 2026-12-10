@@ -1063,6 +1063,7 @@ input:focus, select:focus, textarea:focus { background: var(--surface); border-c
 body.wz-lock { overflow-y: hidden; }
 @keyframes wzIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes wzPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+.wz-link { display: grid !important; grid-template-columns: 1fr !important; gap: 8px; width: 100%; } .wz-link > .wz-label { margin: 0; font-weight: 600; color: var(--ink); } .wz-link + .wz-link { margin-top: 18px; }
 .wz { position: fixed; inset: 0; z-index: 95; background: var(--surface); color: var(--ink); display: flex; flex-direction: column; animation: fadeIn .2s ease-out; --cc: var(--ch1); --cl: var(--ch1-l); }
 .wz :focus-visible { outline: 2px solid var(--cc); outline-offset: 2px; }
 .wz input:focus-visible { outline: none; }
@@ -6427,9 +6428,9 @@ function addHints(root) {
    fenêtres existantes (ajout de titre, crédit, objectif, poste de budget…) qui s'ouvrent par-dessus.
    Seul S.wz mémorise la progression : { v, at, open, done, hide, mk:[ids d'enveloppes créées ici] }. */
 const WZ_CH = [
+  { k: 'g', n: 'Ce qui compte pour vous', s: 'Les projets que votre épargne va financer', icon: 'target', c: 'ch3' },
   { k: 'p', n: 'Ce que vous avez', s: 'Vos comptes, placements et biens', icon: 'wallet', c: 'ch1' },
   { k: 'c', n: 'Ce que vous dépensez', s: 'Vos revenus, dépenses et frais', icon: 'calculator', c: 'ch2' },
-  { k: 'g', n: 'Vos projets', s: 'Ce que vous voulez financer', icon: 'target', c: 'ch3' },
   { k: 's', n: 'Votre plan', s: 'Ce que vous achetez chaque mois', icon: 'compass', c: 'ch4' }
 ];
 const WZ_NAMES = { pea: 'PEA', cto: 'Compte-titres', av: 'Assurance vie', la: 'Livret A', lj: 'Autre livret', crypto: 'Cryptos', es: 'Épargne salariale', cf: 'Crowdfunding', im: 'Immobilier', au: 'Autre chose' };
@@ -6556,9 +6557,11 @@ function wzGoalRows(mode) {
 
 /* --- Ordre des écrans (recalculé à chaque affichage : il suit les enveloppes et le budget réels) --- */
 function wzFlow() {
-  const f = ['welcome', 'melt', 'why', 'how', 'p-intro', 'p-pick'];
+  const f = ['welcome', 'melt', 'why', 'how', 'g-intro', 'g-goals', 'p-intro', 'p-pick'];
   S.envs.forEach(e => f.push('p-env:' + e.id));
-  f.push('p-debts', 'p-sum', 'c-intro');
+  f.push('p-debts');
+  if (gl().length && S.envs.length) f.push('p-link'); // v79 : rattacher les projets (saisis en premier) aux comptes
+  f.push('p-sum', 'c-intro');
   S.envs.filter(e => TYPES[e.type] && !TYPES[e.type].nc).forEach(e => {
     if (wzEnvFee(e)) f.push('c-fees:' + e.id);
     const fl = wzFundLines(e);
@@ -6569,7 +6572,7 @@ function wzFlow() {
   wzLoanItems().forEach(x => f.push('c-loan:' + x.key));
   f.push('c-rev');
   Object.keys(getBudget().groups).forEach(k => f.push('c-grp:' + k));
-  f.push('c-annual', 'c-sum', 'g-intro', 'g-goals', 's-intro', 's-plan', 'u-intro', 'u-birth', 'u-fam', 'u-kids', 'u-pro', 'u-tmi', 'u-log', 'u-risk');
+  f.push('c-annual', 'c-sum', 's-intro', 's-plan', 'u-intro', 'u-birth', 'u-fam', 'u-kids', 'u-pro', 'u-tmi', 'u-log', 'u-risk');
   f.push('end');
   return f;
 }
@@ -6661,7 +6664,7 @@ const WZ_TAX = {
   im: [['0 % · résidence principale', 0], ['36,2 % · avant abattements', 36.2]],
   au: [['6,5 % du prix · objets de collection, bijoux', 6.5, true], ['11,5 % du prix · or, métaux précieux', 11.5, true], ['0 % · vente jusqu’à 5 000 €', 0]]
 };
-const wzChapter = id => ({ p: 0, c: 1, g: 2, s: 3 })[id.split('-')[0]] ?? -1;
+const wzChapter = id => ({ g: 0, p: 1, c: 2, s: 3 })[id.split('-')[0]] ?? -1;
 
 function openWizard(at) {
   const W = wzState();
@@ -7083,8 +7086,8 @@ const WZ_STEPS = {
     body: [S.envs.length ? wzNote('Vos données sont déjà là : on les reprend, rien n’est effacé.', 'ok') : null,
       h('div', { class: 'wz-label' }, 'En quatre étapes, vous saurez :'),h('ol', { class: 'wz-steps' }, ...WZ_CH.map((c, i) => h('li', { style: `--cc: var(--${c.c}); --cl: var(--${c.c}-l);` },
       h('span', { class: 'wz-steps-ic' }, getIcon(c.icon, 18)),
-      h('span', null, h('strong', null, ['Ce que vous avez', 'Ce que vous dépensez vraiment', 'Ce qui compte pour vous', 'Comment y arriver'][i]),
-        h('span', null, ['comptes, placements, biens', 'et combien vous pouvez épargner', 'vos projets, chiffrés et datés', 'un plan simple, mois par mois'][i])))))]
+      h('span', null, h('strong', null, ['Ce qui compte pour vous', 'Ce que vous avez', 'Ce que vous dépensez vraiment', 'Comment y arriver'][i]),
+        h('span', null, ['vos projets, chiffrés et datés', 'comptes, placements, biens', 'et combien vous pouvez épargner', 'un plan simple, mois par mois'][i])))))]
   }),
 
   how: () => ({
@@ -7100,7 +7103,7 @@ const WZ_STEPS = {
   }),
 
   /* ===== 1 · Ce que vous avez ===== */
-  'p-intro': () => wzCover(0, 'On fait le tour de ce que vous possédez, un compte à la fois. Une valeur approximative suffit.'),
+  'p-intro': () => wzCover(1, 'On fait le tour de ce que vous possédez, un compte à la fois. Une valeur approximative suffit.'),
 
   'p-pick': () => {
     const W = wzState();
@@ -7304,6 +7307,17 @@ const WZ_STEPS = {
     };
   },
 
+  'p-link': () => {
+    const G = gl(), all = G.every(g => (g.envs || []).length);
+    return {
+      title: 'Avec quelle épargne financer vos projets ?',
+      lead: 'Pour chaque projet, cochez les comptes dont l’argent lui servira.',
+      body: G.map(g => h('div', { class: 'wz-link' }, h('div', { class: 'wz-label' }, `${g.name} · ${E0.format(g.target)}`),
+        wzChoices(S.envs.map(e => ({ ic: TYPES[e.type].icon || 'box', t: e.name, d: E0.format(agg(e.lines).v), col: 'ch1', on: (g.envs || []).includes(e.id),
+          fn: () => { g.envs = (g.envs || []).includes(e.id) ? g.envs.filter(z => z !== e.id) : [...(g.envs || []), e.id]; wzSave(); wzDraw(false); } })), 2, 'compact'))),
+      next: { label: all ? 'Continuer' : 'Continuer, je cocherai plus tard' }
+    };
+  },
   'p-sum': () => {
     S.onbDone = true;
     const a = agg(allLines()), debt = debtTotal(), net = a.v - debt;
@@ -7311,7 +7325,7 @@ const WZ_STEPS = {
     const needQ = S.url && allLines().some(l => l.m) && Date.now() - wzRefreshAt > 60000;
     return {
       center: true,
-      kicker: 'Bravo, première étape franchie',
+      kicker: 'Bravo, deuxième étape franchie',
       title: 'Voici ce que vous avez',
       body: [
         wzBig(null, E0.format(net), '', debt > 0 ? `${E0.format(a.v)} de biens − ${E0.format(debt)} de crédits` : 'au total, aujourd’hui'),
@@ -7327,7 +7341,7 @@ const WZ_STEPS = {
 
   /* ===== 2 · Ce que vous dépensez ===== */
   'c-intro': () => {
-    const V = wzCover(1, 'Ce que coûtent vos placements, puis ce que vous dépensez chaque mois. On en déduira ce que vous pouvez mettre de côté.');
+    const V = wzCover(2, 'Ce que coûtent vos placements, puis ce que vous dépensez chaque mois. On en déduira ce que vous pouvez mettre de côté.');
     if (S.envs.some(e => !TYPES[e.type].nc)) { V.skip = 'Passer les frais et impôts, aller au budget'; V.skipFn = () => wzGo('c-rev'); }
     return V;
   },
@@ -7572,13 +7586,16 @@ const WZ_STEPS = {
     const out = spend + prov + ann;
     return {
       center: true,
-      kicker: 'Deuxième étape franchie',
+      kicker: 'Troisième étape franchie',
       title: B.rev > 0 ? 'Chaque mois, il vous reste' : 'Votre capacité d’épargne',
       body: [
         B.rev > 0 ? wzBig(null, E0.format(free), free < 0 ? 'down' : 'up', `sur ${E0.format(B.rev)} de revenus`) : wzNote('Indiquez vos revenus pour la calculer.', 'warn'),
         B.rev > 0 ? h('div', { class: 'wz-mix' },
           h('div', { class: 'wz-stack' }, h('i', { style: `flex: ${Math.max(0, Math.min(out, B.rev))}; background: var(--ch2);` }), h('i', { style: `flex: ${Math.max(0, free)}; background: var(--up);` })),
           h('div', { class: 'wz-legend' }, h('span', null, h('b', { style: 'background: var(--ch2);' }), `Dépenses ${E0.format(out)}`), h('span', null, h('b', { style: 'background: var(--up);' }), `Épargne possible ${E0.format(Math.max(0, free))}`))) : null,
+        (() => { const ef = wzGoalRows().reduce((t, r) => t + r.effort, 0); return B.rev > 0 && ef > 0.5 ? (ef > free + 0.5
+          ? wzNote(`Vos projets demandent ${E0.format(ef)} par mois, plus que les ${E0.format(Math.max(0, free))} que vous pouvez épargner. Repoussez une date ou réduisez un montant.`, 'warn')
+          : wzNote(`Vos projets demandent ${E0.format(ef)} par mois : vous le pouvez, il vous restera ${E0.format(free - ef)} de marge.`, 'ok')) : null; })(),
         free < 0 && B.rev > 0 ? wzNote('Vos dépenses dépassent vos revenus : vérifiez les montants avant de prévoir des investissements.', 'warn') : null,
         ann > 0 ? wzP(`Dépenses comprises : ${E0.format(ann)} par mois mis de côté pour vos grosses dépenses de l’année.`, 'wz-muted') : null,
         sc.f > 0 || sc.t > 0 ? wzMore('Et vos placements ?',
@@ -7591,16 +7608,11 @@ const WZ_STEPS = {
     };
   },
 
-  /* ===== 3 · Vos projets ===== */
-  'g-intro': () => wzCover(2, 'Un projet, c’est un montant et une date. L’appli calcule ce que votre épargne finance déjà, et ce qu’il reste à mettre de côté chaque mois.'),
+  /* ===== 1 · Ce qui compte pour vous (vos projets) ===== */
+  'g-intro': () => wzCover(0, 'Votre épargne n’a qu’une raison d’être : servir ce qui compte pour vous. Une maison, des enfants, un voyage, une retraite sereine, du temps pour les vôtres. Le but n’est pas d’accumuler pour accumuler, mais de financer votre vie.',
+    [wzP('On commence donc par vos projets : un montant et une date suffisent. snowball calculera ensuite ce qu’il faut mettre de côté chaque mois.', 'wz-muted')]),
 
   'g-goals': () => {
-    const free = wzCap();
-    if (!S.envs.length) return {
-      title: 'Vos projets',
-      body: [wzNote('Un projet est financé par vos comptes. Ajoutez au moins un compte (même un livret vide) à l’étape 1.', 'warn'), h('button', { class: 'wz-add', onclick: () => wzGo('p-pick') }, 'Ajouter un compte')],
-      skip: 'Passer'
-    };
     const G = WZ_DRAFT.g = WZ_DRAFT.g || { stage: gl().length ? 'list' : 'type' };
     const def = () => ({ type: GOAL_TYPES[0], name: '', target: null, yrs: 2, date: null, envs: [] });
     const D = G.d = G.d || def();
@@ -7635,10 +7647,20 @@ const WZ_STEPS = {
       return {
         kicker: tag(), title: `${(D.name || '').trim() || D.type} : combien faut-il ?`,
         body: [wzAmount(D.target, n => { D.target = n; }, { label: 'Montant du projet en euros' }), err],
-        onBack: () => { if (D.type === 'Autre') { stage('gname'); return; } if ((G.qi || 0) > 0) { G.qi--; const prev = G.done[G.qi]; G.d = { ...prev, envs: prev.envs.slice() }; stage('envs'); return; } stage('type'); },
+        onBack: () => { if (D.type === 'Autre') { stage('gname'); return; } if ((G.qi || 0) > 0) { G.qi--; const prev = G.done[G.qi]; G.d = { ...prev, envs: prev.envs.slice() }; stage('gwhen'); return; } stage('type'); },
         next: { label: 'Continuer', fn: () => { if (!(D.target > 0)) { err.textContent = 'Indiquez le montant de votre projet.'; return; } stage('gwhen'); } }
       };
     }
+    // v79 : les comptes qui financent le projet se choisissent plus tard (étape 2, écran p-link)
+    const dateOf = () => D.date || new Date(nowYear() + (D.yrs || 2), nowMonth(), 1).toISOString().slice(0, 10);
+    const add = () => {
+      const nm = (D.name || '').trim() || D.type;
+      const ex = D.gid && gl().find(z => z.id === D.gid);
+      if (ex) Object.assign(ex, { name: nm, type: D.type, target: D.target, date: dateOf(), envs: D.envs.slice() });
+      else { D.gid = uid(); gl().push({ id: D.gid, name: nm, type: D.type, target: D.target, date: dateOf(), envs: D.envs.slice() }); }
+      (G.done = G.done || [])[G.qi || 0] = { ...D, envs: D.envs.slice() };
+      wzSave(); nextGoal();
+    };
     if (G.stage === 'gwhen') {
       const dtIn = h('input', { type: 'date', value: D.date || '', oninput: () => { D.date = dtIn.value || null; D.yrs = null; } });
       return {
@@ -7646,28 +7668,7 @@ const WZ_STEPS = {
         body: [wzChips([[1, '1 an'], [2, '2 ans'], [3, '3 ans'], [5, '5 ans'], [10, '10 ans'], [20, '20 ans']].map(([y, t]) => [t, !D.date && D.yrs === y, () => { D.yrs = y; D.date = null; wzDraw(false); }])),
           wzMore('Date précise', wzField('Date', dtIn))],
         onBack: () => stage('gamt'),
-        next: { label: 'Continuer', fn: () => stage('envs') }
-      };
-    }
-    if (G.stage === 'envs') {
-      const dateOf = () => D.date || new Date(nowYear() + (D.yrs || 2), nowMonth(), 1).toISOString().slice(0, 10);
-      const add = () => {
-        const nm = (D.name || '').trim() || D.type;
-        const ex = D.gid && gl().find(z => z.id === D.gid);
-        if (ex) Object.assign(ex, { name: nm, type: D.type, target: D.target, date: dateOf(), envs: D.envs.slice() });
-        else { D.gid = uid(); gl().push({ id: D.gid, name: nm, type: D.type, target: D.target, date: dateOf(), envs: D.envs.slice() }); }
-        (G.done = G.done || [])[G.qi || 0] = { ...D, envs: D.envs.slice() };
-        wzSave(); nextGoal();
-      };
-      return {
-        kicker: `${tag()} · ${E0.format(D.target || 0)}`,
-        title: `${(D.name || '').trim() || D.type} : avec quelle épargne le financer ?`,
-        lead: 'Cochez les comptes dont l’argent servira à ce projet.',
-        body: [wzChoices(S.envs.map(e => ({ ic: TYPES[e.type].icon || 'box', t: e.name, d: E0.format(agg(e.lines).v), col: 'ch3', on: D.envs.includes(e.id),
-          fn: () => { D.envs = D.envs.includes(e.id) ? D.envs.filter(z => z !== e.id) : [...D.envs, e.id]; wzDraw(false); } })), 2, 'compact'),
-          D.envs.length ? null : wzP('Cochez au moins un compte.', 'wz-muted wz-c')],
-        onBack: () => stage('gwhen'),
-        next: { label: (G.qi || 0) < total() - 1 ? 'Projet suivant' : 'Ajouter ce projet', fn: add, disabled: !D.envs.length }
+        next: { label: (G.qi || 0) < total() - 1 ? 'Projet suivant' : 'Ajouter ce projet', fn: () => add() }
       };
     }
 
@@ -7685,11 +7686,8 @@ const WZ_STEPS = {
           h('div', { class: 'wz-goal-a' },
             h('button', { class: 'wz-x', 'aria-label': `Modifier ${r.g.name}`, onclick: () => openGoalModal(r.g) }, getIcon('edit', 14)),
             h('button', { class: 'wz-x', 'aria-label': `Supprimer ${r.g.name}`, onclick: () => openConfirmModal({ title: `Supprimer « ${r.g.name} » ?`, message: 'Ce projet sera supprimé.', confirmText: 'Supprimer', confirmStyle: 'btn-danger', onConfirm: () => { S.goals = gl().filter(x => x !== r.g); wzSave(); } }) }, getIcon('trash', 14)))))),
-        rows.length ? (effort > free + 0.5
-          ? wzNote(`Vos projets demandent ${E0.format(effort)} par mois, plus que les ${E0.format(Math.max(0, free))} que vous pouvez épargner. Repoussez une date ou réduisez un montant.`, 'warn')
-          : wzNote(`${E0.format(effort)} par mois suffisent. Il vous restera ${E0.format(free - effort)} de marge.`, 'ok')) : null,
         h('button', { class: 'wz-add', onclick: () => { G.d = null; G.sel = []; stage('type'); } }, getIcon('plus', 16), rows.length ? 'Ajouter un autre projet' : 'Ajouter un projet'),
-        rows.length ? wzP('Votre épargne actuelle est répartie entre vos projets du plus proche au plus lointain, sans compter deux fois le même euro. Hors rendement futur.', 'wz-muted wz-small') : null
+        rows.length && S.envs.length ? wzP('Votre épargne actuelle est répartie entre vos projets du plus proche au plus lointain, sans compter deux fois le même euro. Hors rendement futur.', 'wz-muted wz-small') : null
       ],
       next: { label: 'Étape suivante' }
     };
@@ -7840,7 +7838,7 @@ const WZ_STEPS = {
             h('span', { class: 'wz-line-v' }, `${E0.format(p.amt)}/mois`),
             h('button', { class: 'wz-x', 'aria-label': `Retirer ${p.name}`, onclick: () => { T.p = T.p.filter(x => x !== p); wzSave(); wzDraw(false); } }, getIcon('x', 14))))) : null,
         mEnvs.length ? h('button', { class: 'wz-add', onclick: () => { P.d = null; stage('asset'); } }, getIcon('plus', 16), 'Ajouter un achat mensuel')
-          : wzNote('Pour programmer des achats, ajoutez un PEA, un compte-titres ou une assurance vie à l’étape 1.'),
+          : wzNote('Pour programmer des achats, ajoutez un PEA, un compte-titres ou une assurance vie à l’étape 2.'),
         sEnvs.length ? wzLink('Mettre aussi de côté sur un livret', () => stage('prov'), 'lock') : null
       ],
       next: { label: 'Terminer' }
@@ -9629,7 +9627,7 @@ window.addEventListener('hashchange', () => {
 });
 
 /* ==================== CONFIANCE ET CONFORT (v63) ==================== */
-const APP_VERSION = 78;
+const APP_VERSION = 79;
 
 // --- Mode discret : masque tous les montants en euros affichés (l'appli et ses fenêtres), sans toucher aux données
 const MASK_RE = /(?:[−+–-]\s?)?\d[\d   .,]*\s?(?:k€|€)/g;
